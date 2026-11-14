@@ -36,7 +36,7 @@ function Home() {
           {DISH_CARDS.map(({ number, image, category }) => {
             const dish = dishesByNumber.get(number)
             return (
-              <li key={number} className="reveal">
+              <li key={number}>
                 <div className="dish-photo">
                   <Picture
                     id={image}

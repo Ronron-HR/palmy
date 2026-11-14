@@ -55,16 +55,7 @@
   }
 }
 
-/* Footerens bund: ring-barens højde + 36 px, så baren aldrig dækker teksten. */
-@utility pb-ringbar {
-  padding-bottom: calc(var(--ringbar-height) + var(--ringbar-clearance));
-}
-
-/* Spalter: 1040 (Forside/Menu) og 680 (øvrige), begge inkl. 20 px sidemargen
-   som i prototyperne. */
-@utility frame-wide {
-  max-width: calc(var(--col-menu-desktop) + 2 * var(--gutter-mobile));
-}
+/* Sidens ramme: maks. bredde og sidemargen (palmy_handoff). */
 @utility frame {
   max-width: var(--frame-max);
   padding-inline: var(--gutter-mobile);
@@ -78,34 +69,6 @@
 }
 .press:active {
   transform: scale(var(--press-scale));
-}
-
-/* Nav-links: understregningen vokser fra venstre. Aktuel side står understreget. */
-.link-nav {
-  position: relative;
-  text-decoration-line: none;
-}
-.link-nav::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--link-underline-bottom);
-  height: var(--line);
-  background: currentColor;
-  transform: scaleX(1);
-  transform-origin: left;
-}
-.link-nav:not([aria-current="page"])::after {
-  transform: scaleX(0);
-}
-@media (hover: hover) and (pointer: fine) {
-  .link-nav::after {
-    transition: transform var(--dur-link) var(--ease-out);
-  }
-  .link-nav:hover::after {
-    transform: scaleX(1);
-  }
 }
 
 /* Mobilmenu */
@@ -216,9 +179,6 @@ html[data-menu-intro] .cat {
     transform: none;
     opacity: 1;
   }
-  .link-nav::after {
-    transition: none;
-  }
   .cat-underline {
     transition: none;
   }
@@ -275,19 +235,9 @@ html[data-menu-intro] .cat {
     background-color 0.2s ease,
     transform 0.12s ease;
 }
-.btn-phone {
-  background: transparent;
-  color: var(--color-ink);
-  padding: 6px 0;
-  border-bottom: 2px solid currentColor;
-}
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
     background: var(--color-green-dark);
-  }
-  .btn-phone:hover {
-    background: transparent;
-    color: var(--color-green);
   }
 }
 .btn:active {
@@ -1020,7 +970,6 @@ html[data-menu-intro] .cat {
   .overlay,
   button,
   .menu-photo,
-  .no-print,
   a[href="#indhold"] {
     display: none !important;
   }

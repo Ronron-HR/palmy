@@ -5,8 +5,19 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  // Build-output, SSR-bundle og den gamle, uversionerede kopi i palmy/.
-  globalIgnores(['dist', 'dist-ssr', 'palmy', '**/dist/**']),
+  // Build-output, SSR-bundle samt lokale, uversionerede mapper (handoff,
+  // skærmtests, gamle kopier og agent-værktøjer) som ikke er projektets kode.
+  globalIgnores([
+    'dist',
+    'dist-ssr',
+    '**/dist/**',
+    'palmy',
+    'design_handoff_palmy',
+    'mobile-check',
+    'palmy-hero-pakke',
+    '.agents',
+    '.claude',
+  ]),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
