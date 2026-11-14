@@ -35,17 +35,20 @@ async function main() {
 
   // Preload af de skrifter, første skærm bruger (DM Serif Display 400,
   // Albert Sans 400/700 — latin-subset, woff2). Vite hasher filnavnene,
-  // så de findes her efter build. Source Sans italic (kun undertitlen under
-  // "Hovedretter") hentes først, når den bruges.
+  // så de findes her efter build. Den kursive DM Serif preloades kun på de
+  // sider, hvor den står over folden (heroens "Helt hjemmelavet.", menuens
+  // numre og priser, Find os' telefonnummer); ellers undgår de et sent
+  // skrifteskift. Albert Sans italic (en enkelt undertitel) hentes ved behov.
   const CRITICAL_FONTS = [
     /^dm-serif-display-latin-400-normal-[\w-]+\.woff2$/,
     /^albert-sans-latin-400-normal-[\w-]+\.woff2$/,
     /^albert-sans-latin-700-normal-[\w-]+\.woff2$/,
   ]
-  // Caslon italic bruges kun i forsidens tagline → preloades kun dér.
+  const ITALIC_FONT = /^dm-serif-display-latin-400-italic-[\w-]+\.woff2$/
+  const ITALIC_ABOVE_THE_FOLD = new Set(['/', '/menu', '/find-os'])
   const assetFiles = await readdir(join(dist, 'assets'))
   const preloadFor = (path) =>
-    CRITICAL_FONTS.filter((re) => path === '/' || !String(re).includes('400-italic'))
+    [...CRITICAL_FONTS, ...(ITALIC_ABOVE_THE_FOLD.has(path) ? [ITALIC_FONT] : [])]
       .map((re) => {
         const file = assetFiles.find((f) => re.test(f))
         if (!file) throw new Error(`prerender: skrift mangler i dist/assets: ${re}`)

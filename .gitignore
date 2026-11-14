@@ -38,3 +38,6 @@ mobile-check/
 
 # Designleverance (handoff v3) — ligger lokalt, skal ikke i git.
 design_handoff_palmy/
+
+# Lokale kildefotos og zip-pakker (flyttet ud af public/, så de ikke kopieres ind i dist)
+kildefotos/

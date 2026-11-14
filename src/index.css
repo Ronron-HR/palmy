@@ -59,6 +59,9 @@
 @utility frame {
   max-width: var(--frame-max);
   padding-inline: var(--gutter-mobile);
+  /* Dekorative elementer (palmerne bag heroteksten) må ikke give vandret
+     scroll. `clip` (ikke `hidden`) holder position: sticky intakt. */
+  overflow-x: clip;
 }
 
 /* ── Bevægelse (MOTION.md) ─────────────────────────────────── */
@@ -127,7 +130,10 @@
    data-menu-intro før første paint; MenuSections fjerner den bagefter.
    Maks. 6 elementer forskydes (index 0–5). */
 html[data-menu-intro] .cat {
-  animation: menu-in var(--dur-menu-in) var(--ease-out) both;
+  /* `backwards` (ikke `both`): efter animationen skal elementet stå i sin
+     naturlige tilstand. Med `both` forbliver det "animeret", og Chrome tæller
+     først teksten som LCP, når data-menu-intro fjernes (~1 s senere). */
+  animation: menu-in var(--dur-menu-in) var(--ease-out) backwards;
   animation-delay: calc(min(var(--i), 5) * var(--stagger));
 }
 @keyframes menu-in {
@@ -150,7 +156,7 @@ html[data-menu-intro] .cat {
 
 /* Sideskift */
 .page {
-  animation: page-in var(--dur-page) ease both;
+  animation: page-in var(--dur-page) ease backwards;
 }
 @keyframes page-in {
   from {
@@ -468,37 +474,57 @@ html[data-menu-intro] .cat {
   flex-direction: column;
   align-items: center;
 }
-/* Palmerne (Palm.jsx). Stamme og ø står stille. Hvert blad svajer om kronen
-   i sin egen takt og med sit eget udsving; kronen vugger oven i købet meget
-   svagt. Resultatet er en jævn vind i stedet for en hoppende palme. */
+/* Palmerne (Palm.jsx). Stamme og ø står stille. Hvert blad er sit eget SVG og
+   svajer om kronen i sin egen takt; kronen vugger oven i købet meget svagt.
+   Kun `transform` animeres, så bevægelsen kører på compositoren uden at
+   belaste hovedtråden (også mens siden scrolles forbi). */
 .palm {
   position: absolute;
+  aspect-ratio: 1;
   pointer-events: none;
   fill: currentColor;
-  overflow: visible;
+}
+.palm-base,
+.palm-crown {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.palm-frond {
+  position: absolute;
 }
 .palm-crown,
 .palm-frond {
-  transform-origin: var(--ox) var(--oy);
-  will-change: transform;
+  transform-origin: var(--origin);
 }
+/* Varighed og forsinkelse står som inline-style pr. element (Palm.jsx). */
 .palm-crown {
-  animation: palm-crown var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+  animation-name: palm-crown;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
 }
 .palm-frond {
-  animation: palm-frond var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+  animation-name: palm-frond;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.ph[data-offscreen] .palm-crown,
+.ph[data-offscreen] .palm-frond {
+  animation-play-state: paused;
 }
 @keyframes palm-crown {
-  from { rotate: -0.9deg; }
-  to { rotate: 1.1deg; }
+  from { transform: rotate(-0.9deg); }
+  to { transform: rotate(1.1deg); }
 }
 @keyframes palm-frond {
-  0%   { rotate: calc(var(--amp) * -0.7); }
-  22%  { rotate: calc(var(--amp) * 0.55); }
-  41%  { rotate: calc(var(--amp) * 0.1); }
-  63%  { rotate: calc(var(--amp) * 1); }
-  82%  { rotate: calc(var(--amp) * -0.2); }
-  100% { rotate: calc(var(--amp) * -0.7); }
+  0%   { transform: rotate(calc(var(--sway) * -0.7)); }
+  22%  { transform: rotate(calc(var(--sway) * 0.55)); }
+  41%  { transform: rotate(calc(var(--sway) * 0.1)); }
+  63%  { transform: rotate(var(--sway)); }
+  82%  { transform: rotate(calc(var(--sway) * -0.2)); }
+  100% { transform: rotate(calc(var(--sway) * -0.7)); }
 }
 .palm-stage {
   z-index: 0;

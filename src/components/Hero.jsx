@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useEffect, useRef } from 'react'
 import { business, hero } from '../content'
 import Link from './Link'
 import Picture from './Picture'
@@ -11,8 +11,22 @@ import Palm from './Palm'
 // tallerken i en creme ramme. Maden vises i sit eget format, uden tekst
 // ovenpå. "Ring og bestil" er ring-barens mål (forwardRef).
 const Hero = forwardRef(function Hero(_, phoneRef) {
+  const sectionRef = useRef(null)
+
+  // Palmerne står stille, mens heroen er uden for skærmen (index.css:
+  // .ph[data-offscreen]); ellers genberegner browseren deres style hele tiden.
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      section.toggleAttribute('data-offscreen', !entry.isIntersecting)
+    })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section aria-labelledby="hero-titel" className="ph">
+    <section ref={sectionRef} aria-labelledby="hero-titel" className="ph">
       <div className="ph-text">
         <Palm className="palm-text" seed={2} />
         <p className="eyebrow ph-eyebrow">{hero.eyebrow}</p>

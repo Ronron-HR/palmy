@@ -43,16 +43,6 @@ export const images = {
     ],
     alt: 'Karry med forårsløg, der simrer i gryden i Palmys køkken',
   },
-  wok: {
-    dir: 'food',
-    name: 'wok-rejer-groentsager',
-    sizes: [
-      [480, 600],
-      [800, 1000],
-      [1200, 1500],
-    ],
-    alt: 'Rejer og grøntsager i wokken over blå gasflamme',
-  },
   spisesal: {
     dir: 'restaurant',
     name: 'spisesal',

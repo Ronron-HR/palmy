@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { menuText } from '../../content'
 import NumberBadge from './NumberBadge'
 import PriceList from './PriceList'
@@ -30,4 +31,6 @@ function DishCard({ dish }) {
   )
 }
 
-export default DishCard
+// memo: MenuSections gen-renderes hver gang den aktive kategori skifter under
+// scroll; rækkerne ændrer sig aldrig (`dish` er et fast objekt fra data/menu.ts).
+export default memo(DishCard)
