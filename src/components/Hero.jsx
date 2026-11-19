@@ -1,72 +1,46 @@
-import { forwardRef, useEffect, useRef } from 'react'
-import { business, hero } from '../content'
+import { forwardRef } from 'react'
+import { business, hero, hours } from '../content'
 import Link from './Link'
-import Picture from './Picture'
-import Palm from './Palm'
+import LoopVideo from './LoopVideo'
 
-// Forsidens hero — "Palmy under palmerne".
-// Tekst i sort på creme til venstre (mobil: øverst) med en svag palme bag sig,
-// og en dyb palmegrøn scene til højre med palmerne fra Palmys eget logo
-// (Palm.jsx) og Palmys foto af nr. 3 på den blå-hvide
-// tallerken i en creme ramme. Maden vises i sit eget format, uden tekst
-// ovenpå. "Ring og bestil" er ring-barens mål (forwardRef).
+// Forsidens hero: én grøn flade. Til venstre hvem, hvornår og nummeret; til
+// højre wokken over gasblusset fra Palmys eget køkken, i fuld højde og uden
+// ramme. Telefonlinket er ring-barens mål (forwardRef).
 const Hero = forwardRef(function Hero(_, phoneRef) {
-  const sectionRef = useRef(null)
-
-  // Palmerne står stille, mens heroen er uden for skærmen (index.css:
-  // .ph[data-offscreen]); ellers genberegner browseren deres style hele tiden.
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section || !('IntersectionObserver' in window)) return
-    const observer = new IntersectionObserver(([entry]) => {
-      section.toggleAttribute('data-offscreen', !entry.isIntersecting)
-    })
-    observer.observe(section)
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <section ref={sectionRef} aria-labelledby="hero-titel" className="ph">
-      <div className="ph-text">
-        <Palm className="palm-text" seed={2} />
-        <p className="eyebrow ph-eyebrow">{hero.eyebrow}</p>
-        <h1 id="hero-titel" className="ph-title">
-          <span className="block">{hero.titleA}</span>
-          <span className="ph-title-b block">{hero.titleB}</span>
+    <section aria-labelledby="hero-titel" className="hero">
+      <div className="hero-copy">
+        <p className="hero-kicker">{hero.eyebrow}</p>
+        <h1 id="hero-titel" className="hero-title">
+          {hero.titleA} <em>{hero.titleB}</em>
         </h1>
-        <p className="ph-sub">{hero.sub}</p>
-        <div className="ph-actions">
-          <Link to="/menu" className="btn no-underline">
-            {hero.menuCta} <span aria-hidden="true" className="font-sans">↗</span>
-          </Link>
-          <a ref={phoneRef} href={`tel:${business.phoneHref}`} className="ph-phone">
-            <span>
-              {hero.phoneCta}
-              <span className="ph-phone-num tabular-nums">{business.phoneDisplay}</span>
-            </span>
-          </a>
-        </div>
-        <p className="ph-info">
-          {hero.info}
-        </p>
+        <p className="hero-sub">{hero.sub}</p>
+
+        <dl className="hero-facts">
+          <div>
+            <dt>Åbent</dt>
+            <dd>
+              {hours.days} {hours.time}
+            </dd>
+          </div>
+          <div>
+            <dt>{hero.phoneCta}</dt>
+            <dd>
+              <a ref={phoneRef} href={`tel:${business.phoneHref}`} className="hero-phone tabular-nums">
+                {business.phoneDisplay}
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <p className="hero-note">{hours.preorderShort}.</p>
+
+        <Link to="/menu" className="btn btn-light mt-10 no-underline">
+          {hero.menuCta}
+        </Link>
       </div>
 
-      <div className="ph-stage">
-        <Palm className="palm-stage" seed={0} />
-        <Palm className="palm-stage-b" seed={1} />
-        <figure className="ph-plate">
-          <Picture
-            id="nudler"
-            priority
-            sizes="(min-width: 1024px) 460px, (min-width: 768px) 40vw, 76vw"
-            className="block h-full w-full object-cover"
-          />
-          <figcaption className="ph-cap">{hero.caption}</figcaption>
-        </figure>
-        <figure className="ph-side" aria-hidden="true">
-          <Picture id="and" sizes="200px" className="block h-full w-full object-cover" alt="" />
-        </figure>
-        <p aria-hidden="true" className="ph-vertical">{hero.vertical}</p>
+      <div className="hero-media">
+        <LoopVideo id="wokRejer" eager className="block h-full w-full object-cover object-(--pos-wokVideo)" />
       </div>
     </section>
   )

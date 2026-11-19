@@ -7,11 +7,10 @@ import SideTitel from '../components/SideTitel'
 function NotFound() {
   return (
     <Layout>
-      <SideTitel>{notFound.heading}</SideTitel>
-      <p className="mt-3 leading-relaxed">{notFound.text}</p>
-      <div className="mt-5 flex flex-col items-start gap-2 font-semibold">
+      <SideTitel lead={notFound.text}>{notFound.heading}</SideTitel>
+      <div className="mt-8 flex flex-col items-start gap-2">
         {notFound.links.map((link) => (
-          <Link key={link.href} to={link.href}>
+          <Link key={link.href} to={link.href} className="link-arrow">
             {link.label}
           </Link>
         ))}

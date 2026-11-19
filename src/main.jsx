@@ -1,11 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-// Selvhostede skrifter (DESIGN.md): kun de snit, designet bruger.
-import '@fontsource/dm-serif-display/latin-400.css'
-import '@fontsource/dm-serif-display/latin-400-italic.css'
-import '@fontsource/albert-sans/latin-400.css'
-import '@fontsource/albert-sans/latin-400-italic.css'
-import '@fontsource/albert-sans/latin-700.css'
+// Selvhostede skrifter (privatlivspolitikken: intet hentes fra Google).
+import '@fontsource/young-serif/latin-400.css'
+import '@fontsource-variable/hanken-grotesk/wght.css'
 import './index.css'
 import App from './App.jsx'
 

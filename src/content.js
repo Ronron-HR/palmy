@@ -122,6 +122,9 @@ export const home = {
     'Palmy drives af Thi og Nam. Maden laves efter familiens opskrifter, og de står selv i køkkenet hver fredag og lørdag.',
   familyLink: 'Historien',
   allReviews: 'Alle anmeldelser',
+  allPhotos: 'Alle billeder',
+  menuHeading: 'Menukortet',
+  menuLead: 'Find nummeret på retten, og ring på',
 }
 
 // Anmeldelser (KOMPONENTER.md §7). Teksterne står i `google.reviews`.
@@ -133,8 +136,6 @@ export const reviewText = {
 
 // Menukortet (TEKST.md "Menu"). Retter og priser står KUN i data/menu.ts.
 export const menuText = {
-  // Siden har intet synligt h1 (kompakt skilt → kategorier); dette læses op
-  // og bruges af søgemaskiner.
   pageHeading: 'Menukort',
   navLabel: 'Menukategorier',
   printButton: 'Udskriv menukortet',
@@ -146,28 +147,20 @@ export const hero = {
   eyebrow: 'Vietnamesisk køkken · Hjortshøj',
   titleA: 'Lidt Vietnam.',
   titleB: 'Helt hjemmelavet.',
-  sub: 'Vietnamesisk mad med kærlighed. Fra vores familie til dit bord.',
+  sub: 'Familiens egne opskrifter, lavet af Thi og Nam i Hjortshøj.',
   menuCta: 'Se menukortet',
   phoneCta: 'Ring og bestil',
-  info: 'Fre–lør 16.00–20.30 · Forudbestil fra kl. 15.00',
-  caption: 'Nr. 3 · Stegte nudler med kylling',
-  vertical: 'Familiedrevet · Fuld af smag',
-  dishesHeading: 'Hvad frister i dag?',
-  dishesLink: 'Se hele menukortet',
-  dishesLabel: 'Fra vores køkken',
 }
 
 // Fælles sektioner fra palmy_handoff (INDHOLD.md "Gennemgående tekster").
 export const shared = {
   ringCta: 'Ring og bestil',
-  marquee: ['Vietnamesisk mad', 'Familiedrevet', 'Hjortshøj'],
   closing: {
-    default: { heading: 'Fra vores familie. Til dit bord.', text: 'Thi og Nam står selv i køkkenet hver fredag og lørdag.' },
+    default: { heading: 'Fra vores familie. Til dit bord.', text: 'Ring, bestil efter nummeret, og hent maden hos os i Hjortshøj.' },
     menu: { heading: 'Fundet din ret? Ring og bestil.', text: 'Bestil efter rettens nummer. Forudbestil fra kl. 15.00.' },
   },
   footerReviews: 'Anmeldelser',
   footerPrivacy: 'Privatliv',
-  rollLabel: 'Fra køkkenet',
   rollHeading: 'Maden, som den ser ud hos os',
 }
 

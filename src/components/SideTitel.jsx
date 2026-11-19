@@ -1,10 +1,12 @@
-// Sidetitel (palmy_handoff "H1 undersider"): eyebrow i rød versal og stor serif.
-function SideTitel({ eyebrow, children, className = '' }) {
+// Sidetitel på undersiderne: en lille linje over en stor serif-titel og en
+// valgfri indledning (stil: .page-head i index.css).
+function SideTitel({ kicker, children, lead, className = '' }) {
   return (
-    <div className={`pt-10 md:pt-16 ${className}`}>
-      {eyebrow && <p className="eyebrow text-red">{eyebrow}</p>}
-      <h1 className="page-h1 mt-3 font-serif text-green">{children}</h1>
-    </div>
+    <header className={`page-head ${className}`}>
+      {kicker && <p className="page-kicker">{kicker}</p>}
+      <h1 className="page-h1">{children}</h1>
+      {lead && <p className="page-lead">{lead}</p>}
+    </header>
   )
 }
 

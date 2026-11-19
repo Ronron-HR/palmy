@@ -4,7 +4,7 @@ import { useReveal } from '../hooks/useReveal'
 import Picture from './Picture'
 import LoopVideo from './LoopVideo'
 
-// /billeder: grid med billedernes eget format, billedtekst under hvert.
+// /billeder: spalter med billedernes eget format, billedtekst under hvert.
 // Fotos afsløres nedefra én gang.
 function Foto({ item }) {
   const ref = useReveal()
@@ -21,7 +21,7 @@ function Foto({ item }) {
 
 function Galleri() {
   return (
-    <ul className="gallery-grid mt-14">
+    <ul className="gallery">
       {galleri.map((item, i) => (
         <li key={item.image ?? item.video}>
           <figure className="m-0">
@@ -36,7 +36,7 @@ function Galleri() {
                 />
               </div>
             )}
-            <figcaption className="eyebrow mt-3 text-red">{billeder.captions[i]}</figcaption>
+            <figcaption className="caption">{billeder.captions[i]}</figcaption>
           </figure>
         </li>
       ))}

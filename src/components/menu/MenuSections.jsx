@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SECTIONS, getDishesBySection } from '../../data/menu'
 import { menuText } from '../../content'
-import { useReveal } from '../../hooks/useReveal'
-import Picture from '../Picture'
 import SectionHeader from './SectionHeader'
 import DishCard from './DishCard'
 
 // Hele menukortet i fast sektionsrækkefølge, med sticky kategori-navigation
-// (KOMPONENTER.md §3–4) og karryfotoet efter Hovedretter. Bruges af både
+// (KOMPONENTER.md §3–4). Menuen er et dokument uden billeder. Bruges af både
 // Forside og /menu, så de to visninger ikke kan skride fra hinanden.
 // Numre og rækkefølge kommer udelukkende fra data/menu.ts.
-//
-// variant "forside" | "menu" styrer kun afstande (prototyperne er forskellige):
-//   kategori-nav over: 16/32 (Forside) og 24/24 (Menu); kategori-padding 24 / 32.
 
 const sections = SECTIONS.filter((s) => getDishesBySection(s.id).length > 0)
-const PHOTO_AFTER = 'hovedretter'
 const INTRO_KEY = 'palmy-menu-intro'
 
 // useLayoutEffect giver en advarsel under prerender; på serveren er det no-op.
@@ -33,11 +27,10 @@ function jumpTo(id, nav, behavior) {
   window.scrollTo({ top, behavior: behavior ?? (reducedMotion() ? 'auto' : 'smooth') })
 }
 
-function MenuSections({ variant = 'menu' }) {
+function MenuSections() {
   const [active, setActive] = useState(sections[0].id)
   const navRef = useRef(null)
   const underlineRef = useRef(null)
-  const photoRef = useReveal()
 
   // Den aktive streg glider til den aktive knap (MOTION.md): translateX +
   // scaleX på en 1 px bred streg. Den aktive knap scrolles ind i navigationen.
@@ -118,16 +111,12 @@ function MenuSections({ variant = 'menu' }) {
     window.history.replaceState(null, '', `#${id}`)
   }
 
-  const forside = variant === 'forside'
-
   return (
     <>
       <nav
         ref={navRef}
         aria-label={menuText.navLabel}
-        className={`cat-nav sticky top-0 z-20 -mx-(--gutter-mobile) flex overflow-x-auto border-b border-line bg-cream px-3 md:mx-0 md:flex-wrap md:gap-(--cat-gap-d) md:overflow-visible md:px-0 ${
-          forside ? 'mt-4 md:mt-8' : 'mt-6'
-        }`}
+        className="cat-nav sticky top-0 z-20 -mx-(--gutter-mobile) flex overflow-x-auto border-b border-line bg-cream px-3 md:mx-0 md:flex-wrap md:gap-(--cat-gap-d) md:overflow-visible md:px-0"
       >
         {sections.map((section) => (
           <a
@@ -136,7 +125,7 @@ function MenuSections({ variant = 'menu' }) {
             data-cat={section.id}
             aria-current={active === section.id ? 'true' : undefined}
             onClick={(e) => onNavClick(e, section.id)}
-            className="cat-link flex min-h-(--nav-height) flex-none items-center px-(--cat-btn-pad) font-serif text-md no-underline"
+            className="cat-link flex min-h-(--nav-height) flex-none items-center px-(--cat-btn-pad) no-underline"
           >
             {section.title}
           </a>
@@ -144,40 +133,29 @@ function MenuSections({ variant = 'menu' }) {
         <span
           ref={underlineRef}
           aria-hidden="true"
-          className="cat-underline pointer-events-none absolute -bottom-px left-0 md:bottom-0 h-(--cat-underline) w-px origin-left bg-gold"
+          className="cat-underline pointer-events-none absolute -bottom-px left-0 md:bottom-0 h-(--cat-underline) w-px origin-left bg-red"
         />
       </nav>
 
       {sections.map((section, i) => {
         const dishes = getDishesBySection(section.id)
         return (
-          <div key={section.id}>
-            <section
-              id={section.id}
-              aria-labelledby={`${section.id}-titel`}
-              style={{ '--i': i }}
-              className={`cat pb-2 md:pt-(--cat-pad-t-d) md:pb-0 ${forside ? 'pt-6' : 'pt-8'}`}
-            >
-              <SectionHeader id={`${section.id}-titel`} title={section.title} note={section.note} />
-              <ul className={dishes.length > 2 ? 'md:columns-2 md:gap-(--menu-col-gap)' : ''}>
-                {dishes.map((dish) => (
-                  <li key={dish.id} className="break-inside-avoid">
-                    <DishCard dish={dish} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {section.id === PHOTO_AFTER && (
-              <div ref={photoRef} className="menu-photo -mx-(--gutter-mobile) mt-8 mb-4 md:mx-0 md:mt-12 md:mb-2 md:max-w-(--col-text)">
-                <Picture
-                  id="karry"
-                  sizes="(min-width: 768px) 680px, 100vw"
-                  className="block aspect-dish w-full object-cover object-center"
-                />
-              </div>
-            )}
-          </div>
+          <section
+            key={section.id}
+            id={section.id}
+            aria-labelledby={`${section.id}-titel`}
+            style={{ '--i': i }}
+            className="cat"
+          >
+            <SectionHeader id={`${section.id}-titel`} title={section.title} note={section.note} />
+            <ul className={dishes.length > 2 ? 'cat-list cat-list-2' : 'cat-list'}>
+              {dishes.map((dish) => (
+                <li key={dish.id} className="break-inside-avoid">
+                  <DishCard dish={dish} />
+                </li>
+              ))}
+            </ul>
+          </section>
         )
       })}
     </>

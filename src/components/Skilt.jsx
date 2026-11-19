@@ -1,15 +1,12 @@
 import { forwardRef } from 'react'
-import { business, hours, nav, shared, ui } from '../content'
+import { business, nav, shared, ui } from '../content'
 import { usePathname } from '../hooks/usePathname'
 import Hero from './Hero'
 import Link from './Link'
 
-// Skiltet "Bestil på forhånd" fra disken (KOMPONENTER.md §1 og §2).
-// - variant "full": kun Forside. Logo, tagline, h1, sætning, stor telefonbjælke
-//   (52/88 px), linjen med tider og adresse og de to infoblokke.
-// - variant "compact": alle andre sider. Ordmærke (link til /) + bjælke 28 px.
-// Telefonbjælken videresender sin ref, så ring-baren kan se, hvornår det store
-// nummer er ude af skærmen (MOTION.md).
+// Sidens top. variant "full" (kun Forside): header + hero. "compact": header.
+// Telefonlinket videresender sin ref, så ring-baren kan se, hvornår nummeret
+// er ude af skærmen.
 
 const WORDMARK = { src: '/logo/palmy-ordmaerke-moerk-transparent.svg', width: 1651, height: 493 } // viewBox 825,5 × 246,5
 
@@ -24,13 +21,13 @@ export const Wordmark = ({ className = '', loading }) => (
   />
 )
 
-// Fælles header (palmy_handoff "Hovednavigation"): logo til venstre, links og
+// Fælles header: logo til venstre, links og
 // "Ring og bestil" til højre på desktop. Mobil: logo + "Menu"-knappen
 // (Navigation.jsx); ring-baren i bunden er telefonen.
 export const SiteHeader = forwardRef(function SiteHeader(_, phoneRef) {
   const pathname = usePathname()
   return (
-    <header className="site-header flex items-center justify-between gap-6 pt-4 pb-2 md:pt-6">
+    <header className="site-header">
       <Link to="/" className="no-underline">
         <Wordmark className="w-(--wordmark)" />
       </Link>
@@ -47,7 +44,7 @@ export const SiteHeader = forwardRef(function SiteHeader(_, phoneRef) {
               {item.label}
             </Link>
           ))}
-        <a ref={phoneRef} href={`tel:${business.phoneHref}`} className="btn btn-ring no-underline">
+        <a ref={phoneRef} href={`tel:${business.phoneHref}`} className="btn btn-sm no-underline">
           {shared.ringCta}
         </a>
       </nav>
@@ -55,34 +52,12 @@ export const SiteHeader = forwardRef(function SiteHeader(_, phoneRef) {
   )
 })
 
-// Forsiden: header + hero (Hero.jsx) + infobånd.
+// Forsiden: header + hero. Tider og nummer står i heroen; ingen ekstra bånd.
 const FullSign = forwardRef(function FullSign(_, phoneRef) {
   return (
     <>
       <SiteHeader />
       <Hero ref={phoneRef} />
-      <ul className="info-band -mx-(--gutter-mobile) mt-0 md:mx-0 lg:mt-8">
-        <li className="band-item">
-          <span>
-            <span className="band-label">Åbent</span>
-            Fredag &amp; lørdag {hours.time}
-          </span>
-        </li>
-        <li className="band-item">
-          <span>
-            <span className="band-label">Forudbestil</span>
-            Fra kl. {hours.preorderStart.replace(':', '.')}
-          </span>
-        </li>
-        <li className="band-item">
-          <span>
-            <span className="band-label">Ring</span>
-            <a href={`tel:${business.phoneHref}`} className="tabular-nums">
-              {business.phoneDisplay}
-            </a>
-          </span>
-        </li>
-      </ul>
     </>
   )
 })

@@ -1,4 +1,5 @@
-/* Palmy Spisested — design tokens. Komponenter refererer KUN til disse.
+/* Palmy Spisested — design tokens (v5 "Weekendkøkkenet", nov. 2026: samme
+ * tropiske palet, ny typografi og komposition). Komponenter refererer KUN til disse.
  *
  * Tokens ligger i Tailwinds @theme, så navnene både er CSS-variabler og
  * Tailwind-klasser (bg-cream, text-md, font-serif, ease-out …). Tailwinds egne
@@ -45,8 +46,10 @@
   --color-line:  #DCCFB4;   /* 1 px-rækkeskillere */
 
   /* Fonte */
-  --font-serif: "DM Serif Display", Georgia, serif;
-  --font-sans: "Albert Sans", system-ui, sans-serif;
+  /* Young Serif: lav kontrast og lidt buttet, som et malet caféskilt.
+     Hanken Grotesk: rolig, varm brødtekst. Begge selvhostede. */
+  --font-serif: "Young Serif", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
 
   /* Typeskala */
   --text-xs: 14px;

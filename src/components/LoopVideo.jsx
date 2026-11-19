@@ -7,7 +7,8 @@ import { videos, videoSources } from '../media'
 // - Afspilles kun, når mindst 50 % er i billedet; pauses, så snart den forlader.
 // - prefers-reduced-motion: reduce eller navigator.connection.saveData:
 //   afspilning startes aldrig — kun posterbilledet vises.
-function LoopVideo({ id, className = '', style }) {
+// `eager`: i første skærm står posteren i markuppen, så den er sidens LCP.
+function LoopVideo({ id, className = '', style, eager = false }) {
   const ref = useRef(null)
   const sources = videoSources(videos[id])
 
@@ -61,6 +62,7 @@ function LoopVideo({ id, className = '', style }) {
       loop
       playsInline
       preload="none"
+      poster={eager ? sources.poster : undefined}
       width={720}
       height={1280}
       aria-hidden="true"

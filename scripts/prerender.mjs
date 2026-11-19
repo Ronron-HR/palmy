@@ -33,23 +33,16 @@ async function main() {
     throw new Error(`prerender: index.html mangler ${ROOT_TAG}`)
   }
 
-  // Preload af de skrifter, første skærm bruger (DM Serif Display 400,
-  // Albert Sans 400/700 — latin-subset, woff2). Vite hasher filnavnene,
-  // så de findes her efter build. Den kursive DM Serif preloades kun på de
-  // sider, hvor den står over folden (heroens "Helt hjemmelavet.", menuens
-  // numre og priser, Find os' telefonnummer); ellers undgår de et sent
-  // skrifteskift. Albert Sans italic (en enkelt undertitel) hentes ved behov.
+  // Preload af de to skrifter, første skærm bruger (Young Serif 400 og
+  // Hanken Grotesk variabel — latin-subset, woff2). Vite hasher filnavnene,
+  // så de findes her efter build.
   const CRITICAL_FONTS = [
-    /^dm-serif-display-latin-400-normal-[\w-]+\.woff2$/,
-    /^albert-sans-latin-400-normal-[\w-]+\.woff2$/,
-    /^albert-sans-latin-700-normal-[\w-]+\.woff2$/,
+    /^young-serif-latin-400-normal-[\w-]+\.woff2$/,
+    /^hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/,
   ]
-  const ITALIC_FONT = /^dm-serif-display-latin-400-italic-[\w-]+\.woff2$/
-  const ITALIC_ABOVE_THE_FOLD = new Set(['/', '/menu', '/find-os'])
   const assetFiles = await readdir(join(dist, 'assets'))
-  const preloadFor = (path) =>
-    [...CRITICAL_FONTS, ...(ITALIC_ABOVE_THE_FOLD.has(path) ? [ITALIC_FONT] : [])]
-      .map((re) => {
+  const preloadFor = () =>
+    CRITICAL_FONTS.map((re) => {
         const file = assetFiles.find((f) => re.test(f))
         if (!file) throw new Error(`prerender: skrift mangler i dist/assets: ${re}`)
         return `<link rel="preload" as="font" type="font/woff2" href="/assets/${file}" crossorigin />`
@@ -68,7 +61,7 @@ async function main() {
 
     // Funktions-replacement, så '$' i indholdet aldrig tolkes som mønster.
     const page = template
-      .replace(SEO_BLOCK, () => `<!--seo:start-->\n    ${preloadFor(route.path)}\n    ${head}\n    <!--seo:end-->`)
+      .replace(SEO_BLOCK, () => `<!--seo:start-->\n    ${preloadFor()}\n    ${head}\n    <!--seo:end-->`)
       .replace(ROOT_TAG, () => `<div id="root">${html}</div>`)
 
     const out = join(dist, route.file)

@@ -1,26 +1,31 @@
-import { anmeldelser, google, reviewText, reviewsWithText } from '../content'
+import { anmeldelser, google, reviewsWithText } from '../content'
 import Layout from '../components/Layout'
 import Anmeldelse from '../components/Anmeldelse'
 import SideTitel from '../components/SideTitel'
 
-// /anmeldelser: kilde og score fra eksisterende data, citaterne i serif.
+// /anmeldelser: scoren stort i venstre spalte, citaterne ordret til højre.
 const withoutText = google.reviews.filter((r) => !r.text).map((r) => r.name)
 
 function Anmeldelser() {
   return (
     <Layout>
-      <SideTitel eyebrow={anmeldelser.eyebrow}>{anmeldelser.heading}</SideTitel>
-      <p className="mt-5 font-serif text-lead">{reviewText.summary(google)}</p>
-      <div className="max-w-(--col-text)">
-        {reviewsWithText.map((review) => (
-          <Anmeldelse key={review.name} review={review} variant="side" />
-        ))}
-        {withoutText.length > 0 && <p className="mt-8 text-md">{anmeldelser.alsoRated(withoutText)}</p>}
-        <p className="mt-8">
-          <a href={google.url} target="_blank" rel="noopener" className="text-link">
-            {anmeldelser.writeReview} <span aria-hidden="true">↗</span>
+      <SideTitel kicker={anmeldelser.eyebrow}>{anmeldelser.heading}</SideTitel>
+      <div className="reviews-layout">
+        <aside className="score">
+          <p className="score-num tabular-nums">{google.rating}</p>
+          <p className="score-text">
+            på Google · {google.count} anmeldelser
+          </p>
+          <a href={google.url} target="_blank" rel="noopener" className="link-arrow link-out mt-6">
+            {anmeldelser.writeReview}
           </a>
-        </p>
+        </aside>
+        <div>
+          {reviewsWithText.map((review) => (
+            <Anmeldelse key={review.name} review={review} variant="side" />
+          ))}
+          {withoutText.length > 0 && <p className="also-rated">{anmeldelser.alsoRated(withoutText)}</p>}
+        </div>
       </div>
     </Layout>
   )

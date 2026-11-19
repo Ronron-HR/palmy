@@ -6,7 +6,7 @@
 function NumberBadge({ number, size = 'normal' }) {
   if (number == null) return <span aria-hidden="true" className="block" />
   if (size !== 'large')
-    return <span className="dish-number font-serif italic text-red tabular-nums">{number}</span>
+    return <span className="dish-number tabular-nums">{number}</span>
   const dims = size === 'large' ? 'size-16 text-lg' : 'size-(--circle) text-base'
   return (
     <span

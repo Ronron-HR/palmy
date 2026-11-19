@@ -53,7 +53,7 @@ function Card({ item, index }) {
           />
         )}
       </div>
-      <figcaption className="eyebrow mt-3 text-red">{billeder.captions[index]}</figcaption>
+      <figcaption className="caption">{billeder.captions[index]}</figcaption>
     </figure>
   )
 }

@@ -1,18 +1,18 @@
-// Kategorititel som på kortet (KOMPONENTER.md §3): serif 700 28/1.1 grøn +
-// en 1 px streg, der løber til højre. Undertitel i kursiv 17, 4 under.
+// Kategorititel som på kortet: serif med en tynd guldstreg, der løber til
+// højre. Undertitlen står under (stil: .cat-head i index.css).
 function SectionHeader({ id, title, note, level = 2 }) {
   const Heading = level === 2 ? 'h2' : 'h3'
   return (
-    <>
-      <div className="flex items-center gap-3">
-        <Heading id={id} className="flex-none font-serif text-xl leading-tight text-green">
+    <div className="cat-head">
+      <div className="flex items-baseline gap-4">
+        <Heading id={id} className="cat-title">
           {title}
         </Heading>
         {/* Streg som border (ikke baggrund), så den også kommer med på print. */}
-        <span aria-hidden="true" className="flex-1 border-t-2 border-gold" />
+        <span aria-hidden="true" className="flex-1 border-t border-gold" />
       </div>
-      {note && <p className="mt-1 italic">{note}</p>}
-    </>
+      {note && <p className="cat-note">{note}</p>}
+    </div>
   )
 }
 
