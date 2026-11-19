@@ -394,6 +394,7 @@ html[data-menu-intro] .cat {
 }
 /* PALMY fylder hele bredden (måleforhold: ordets bredde ÷ skriftstørrelse). */
 .hero-word {
+  display: block;
   margin: 0;
   font-size: calc(100cqi / 4.56);
   font-weight: 900;
@@ -404,6 +405,7 @@ html[data-menu-intro] .cat {
   text-transform: uppercase;
 }
 .hero-kicker {
+  display: block;
   margin: 14px 0 22px;
   font-size: clamp(11px, 1.1vw, 14px);
   font-weight: 800;
@@ -473,9 +475,24 @@ html[data-menu-intro] .cat {
   padding-top: 16px;
   border-top: var(--rule-w) solid var(--color-green);
   font-family: var(--font-serif);
-  font-size: clamp(34px, 4vw, 60px);
   font-style: italic;
+}
+.hero-claim > p {
+  font-size: clamp(34px, 4vw, 60px);
   line-height: 1.02;
+}
+/* Nummeret under "Hjemmelavet. Hver weekend." */
+.hero-call {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-call:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+  }
 }
 @media (width >= 48rem) {
   .hero-strip {

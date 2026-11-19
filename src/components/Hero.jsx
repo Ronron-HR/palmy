@@ -1,18 +1,22 @@
 import { forwardRef } from 'react'
-import { hero, hours } from '../content'
+import { business, hero, hours } from '../content'
 import Link from './Link'
 import Picture from './Picture'
 
 // Forsidens første skærm: PALMY i fuld bredde, retterne som et bånd af fotos
 // med familiens linje, tiderne mellem to streger og "Hjemmelavet. Hver
-// weekend." Sektionen er ring-barens mål: baren kommer, når den er scrollet væk.
+// weekend." med nummeret. Sektionen er ring-barens mål: baren kommer, når den
+// er scrollet væk.
 const Hero = forwardRef(function Hero(_, ref) {
   return (
     <section ref={ref} aria-labelledby="hero-titel" className="hero">
-      <h1 id="hero-titel" className="hero-word">
-        Palmy<span className="sr-only"> Spisested</span>
+      {/* h1 = navn + hvad og hvor: "Palmy Spisested · Vietnamesisk køkken · Hjortshøj". */}
+      <h1 id="hero-titel">
+        <span className="hero-word">
+          Palmy<span className="sr-only"> Spisested ·</span>
+        </span>
+        <span className="hero-kicker">{hero.kicker}</span>
       </h1>
-      <p className="hero-kicker">{hero.kicker}</p>
 
       <div className="hero-strip">
         <div className="hero-photo hero-photo-a">
@@ -45,11 +49,17 @@ const Hero = forwardRef(function Hero(_, ref) {
         <div className="hero-photo hero-photo-c">
           <Picture id="foraarsruller" sizes="(min-width: 768px) 50vw, 100vw" className="block h-full w-full object-cover" />
         </div>
-        <p className="hero-claim">
-          {hero.claim[0]}
-          <br />
-          {hero.claim[1]}
-        </p>
+        <div className="hero-claim">
+          <p>
+            {hero.claim[0]}
+            <br />
+            {hero.claim[1]}
+          </p>
+          <a href={`tel:${business.phoneHref}`} className="hero-call no-underline">
+            {hero.phoneCta} <span aria-hidden="true">·</span>{' '}
+            <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
+          </a>
+        </div>
       </div>
     </section>
   )

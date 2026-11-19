@@ -178,8 +178,8 @@ const ROUTES = {
     sitemap: { priority: '0.9', changefreq: 'monthly' },
   },
   '/historien': {
-    title: `Historien${SITE_SUFFIX} – familiedrevet vietnamesisk restaurant`,
-    description: `Historien om ${business.name} i ${business.city} – startet af Thi og Nam med familiens opskrifter, sat på pause og nu genåbnet hver fredag og lørdag.`,
+    title: `Om Palmy${SITE_SUFFIX} – familien bag den vietnamesiske restaurant`,
+    description: `Familien bag ${business.name} i ${business.city} – startet af Thi og Nam med familiens opskrifter, sat på pause og nu genåbnet hver fredag og lørdag.`,
     robots: 'index, follow',
     jsonLd: () => [],
     sitemap: { priority: '0.7', changefreq: 'yearly' },
