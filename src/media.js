@@ -92,3 +92,6 @@ export const galleri = [
   { type: 'video', video: 'wokRejer', ratio: '4 / 5', pos: 'wokVideo' },
   { type: 'image', image: 'facade', ratio: '16 / 9' },
 ]
+
+// Retter med eget foto (menunummer → billede). Vises ved retten i menuen.
+export const dishPhotos = { 2: 'foraarsruller', 3: 'nudler', 6: 'and' }

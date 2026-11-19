@@ -22,7 +22,7 @@ function RingBar({ targetRef }) {
       data-visible={visible}
       inert={!visible}
       aria-hidden={visible ? undefined : 'true'}
-      className="bar ring-bar fixed inset-x-0 bottom-0 z-40 flex h-(--ringbar-height) items-center justify-center bg-black text-md font-bold text-cream tabular-nums no-underline md:hidden"
+      className="bar ring-bar fixed inset-x-0 bottom-0 z-40 flex h-(--ringbar-height) items-center justify-center bg-black text-md font-bold text-mint tabular-nums no-underline md:hidden"
     >
       {ui.ringBar}
     </a>

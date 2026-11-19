@@ -13,7 +13,7 @@ const t = internt.print
 
 function MenuPrint() {
   return (
-    <div className="overflow-x-auto bg-cream py-8">
+    <div className="overflow-x-auto bg-mint py-8">
       <style>{`
         @page {
           size: A4 landscape;
@@ -32,15 +32,15 @@ function MenuPrint() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="press inline-flex min-h-(--tap-min) items-center bg-black px-4 font-semibold text-cream"
+          className="press inline-flex min-h-(--tap-min) items-center bg-black px-4 font-semibold text-mint"
         >
           {t.print}
         </button>
       </div>
 
-      <div className="menu-print-page mx-auto min-h-(--a4-landscape-h) w-(--a4-landscape-w) bg-cream p-10">
+      <div className="menu-print-page mx-auto min-h-(--a4-landscape-h) w-(--a4-landscape-w) bg-mint p-10">
         <div className="flex flex-col items-center">
-          <Wordmark className="w-(--wordmark)" />
+          <Wordmark />
           <h1 className="mt-2 font-serif text-md leading-heading font-bold text-green">{t.heading}</h1>
         </div>
 

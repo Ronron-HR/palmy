@@ -85,7 +85,7 @@ function Bestilling() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-mint">
       <div className="mx-auto max-w-(--col-text) px-(--gutter-mobile) py-8">
         <h1 className="font-serif text-lg leading-heading font-bold text-green">{t.heading}</h1>
         <p className="text-xs">{t.subheading}</p>
@@ -100,7 +100,7 @@ function Bestilling() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t.placeholder}
             aria-label={t.searchLabel}
-            className="w-full border border-black bg-cream px-5 py-4 text-lg font-semibold placeholder:font-regular"
+            className="w-full border border-black bg-mint px-5 py-4 text-lg font-semibold placeholder:font-regular"
           />
           {query !== '' && (
             <button
@@ -125,7 +125,7 @@ function Bestilling() {
                 else if (key === '⌫') backspace()
                 else appendDigit(key)
               }}
-              className="border border-line py-4 text-lg font-bold active:bg-black active:text-cream"
+              className="border border-line py-4 text-lg font-bold active:bg-black active:text-mint"
             >
               {key}
             </button>
@@ -142,7 +142,7 @@ function Bestilling() {
                   <h2 className="font-serif text-lg leading-heading font-bold text-green">{dish.name}</h2>
                   {dish.description && <p className="mt-1 italic">{dish.description}</p>}
                   {dish.spicy && (
-                    <span className="mt-2 inline-block bg-red px-(--badge-pad-x) py-(--badge-pad-y) text-xs font-bold tracking-badge text-cream">
+                    <span className="mt-2 inline-block bg-red px-(--badge-pad-x) py-(--badge-pad-y) text-xs font-bold tracking-badge text-mint">
                       {menuText.spicy}
                     </span>
                   )}
@@ -150,7 +150,7 @@ function Bestilling() {
               </div>
 
               {dish.choices && (
-                <div className="mt-6 border-l border-gold pl-3">
+                <div className="mt-6 border-l border-rule pl-3">
                   <p className={label}>{t.ask}</p>
                   <p className="mt-1 text-lg font-semibold">{formatChoicesQuestion(dish.choices)}?</p>
                 </div>
@@ -215,7 +215,7 @@ function Bestilling() {
                 onClick={() => jumpTo(number)}
                 aria-pressed={dish?.number === number}
                 className={`border py-3 text-md font-bold tabular-nums ${
-                  dish?.number === number ? 'border-black bg-black text-cream' : 'border-line'
+                  dish?.number === number ? 'border-black bg-black text-mint' : 'border-line'
                 }`}
               >
                 {number}

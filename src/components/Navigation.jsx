@@ -70,7 +70,7 @@ export function MobileMenu() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="mobilmenu"
-        className="absolute top-2 right-(--gutter-mobile) flex min-h-(--tap-min) min-w-(--tap-min) items-center justify-center font-serif text-md underline underline-offset-(--underline-offset-btn) md:hidden"
+        className="absolute top-2 right-(--gutter-mobile) flex min-h-(--tap-min) min-w-(--tap-min) items-center justify-center menu-toggle md:hidden"
       >
         {ui.menuOpen}
       </button>
@@ -83,22 +83,22 @@ export function MobileMenu() {
         aria-label={ui.menuDialogLabel}
         data-open={open}
         inert={!open}
-        className="overlay fixed inset-0 z-50 flex flex-col bg-cream p-5 md:hidden"
+        className="overlay fixed inset-0 z-50 flex flex-col bg-mint p-5 md:hidden"
       >
         <div className="flex items-center justify-between">
           {/* lazy: overlayet er skjult ved load, så ordmærket hentes først, når det åbnes */}
-          <Wordmark className="w-(--wordmark)" loading="lazy" />
+          <Wordmark />
           <button
             ref={closeRef}
             type="button"
             onClick={() => close()}
-            className="flex min-h-(--tap-min) min-w-(--tap-min) items-center justify-end font-semibold underline underline-offset-(--underline-offset-btn)"
+            className="flex min-h-(--tap-min) min-w-(--tap-min) items-center justify-center menu-toggle"
           >
             {ui.menuClose}
           </button>
         </div>
 
-        <nav aria-label={ui.navLabel} className="mt-8 flex flex-col font-serif text-xl leading-none">
+        <nav aria-label={ui.navLabel} className="overlay-nav mt-8 flex flex-col">
           {nav.map((item) => {
             const current = isCurrent(pathname, item.href)
             return (
@@ -117,7 +117,7 @@ export function MobileMenu() {
 
         <a
           href={`tel:${business.phoneHref}`}
-          className="bar press mt-auto block bg-black px-4 py-(--overlay-bar-pad) text-center text-cream no-underline"
+          className="bar press mt-auto block bg-black px-4 py-(--overlay-bar-pad) text-center text-mint no-underline"
         >
           <span className="block text-lg font-bold tabular-nums">{business.phoneDisplay}</span>
           <span className="mt-1 block text-xs">{hours.line}</span>

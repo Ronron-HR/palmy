@@ -20,7 +20,7 @@ function Layout({ children, sign = 'compact', menuPage = false, closing = 'defau
     <div key={pathname} className={hasNavigated() ? 'site page' : 'site'}>
       <a
         href="#indhold"
-        className="sr-only z-30 bg-black px-4 py-2 text-cream no-underline focus:not-sr-only focus:absolute focus:top-3 focus:left-4"
+        className="sr-only z-30 bg-black px-4 py-2 text-mint no-underline focus:not-sr-only focus:absolute focus:top-3 focus:left-4"
       >
         {ui.skipLink}
       </a>

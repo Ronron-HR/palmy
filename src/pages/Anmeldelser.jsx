@@ -1,23 +1,25 @@
 import { anmeldelser, google, reviewsWithText } from '../content'
 import Layout from '../components/Layout'
 import Anmeldelse from '../components/Anmeldelse'
-import SideTitel from '../components/SideTitel'
 
-// /anmeldelser: scoren stort i venstre spalte, citaterne ordret til højre.
+// /anmeldelser: scoren stort til venstre, citaterne ordret til højre.
 const withoutText = google.reviews.filter((r) => !r.text).map((r) => r.name)
 
 function Anmeldelser() {
   return (
     <Layout>
-      <SideTitel kicker={anmeldelser.eyebrow}>{anmeldelser.heading}</SideTitel>
+      <header className="page-head">
+        <div className="title-pair">
+          <h1 className="title-xl">{anmeldelser.heading}</h1>
+          <p className="title-pair-label">{anmeldelser.eyebrow}</p>
+        </div>
+      </header>
       <div className="reviews-layout">
         <aside className="score">
           <p className="score-num tabular-nums">{google.rating}</p>
-          <p className="score-text">
-            på Google · {google.count} anmeldelser
-          </p>
-          <a href={google.url} target="_blank" rel="noopener" className="link-arrow link-out mt-6">
-            {anmeldelser.writeReview}
+          <p className="score-text">på Google · {google.count} anmeldelser</p>
+          <a href={google.url} target="_blank" rel="noopener" className="btn-line mt-6 no-underline">
+            {anmeldelser.writeReview} <span aria-hidden="true">↗</span>
           </a>
         </aside>
         <div>

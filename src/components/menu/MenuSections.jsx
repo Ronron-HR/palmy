@@ -116,7 +116,7 @@ function MenuSections() {
       <nav
         ref={navRef}
         aria-label={menuText.navLabel}
-        className="cat-nav sticky top-0 z-20 -mx-(--gutter-mobile) flex overflow-x-auto border-b border-line bg-cream px-3 md:mx-0 md:flex-wrap md:gap-(--cat-gap-d) md:overflow-visible md:px-0"
+        className="cat-nav sticky top-0 z-20 -mx-(--gutter-mobile) flex overflow-x-auto border-b border-line bg-mint px-3 md:mx-0 md:flex-wrap md:gap-(--cat-gap-d) md:overflow-visible md:px-0"
       >
         {sections.map((section) => (
           <a
@@ -133,7 +133,7 @@ function MenuSections() {
         <span
           ref={underlineRef}
           aria-hidden="true"
-          className="cat-underline pointer-events-none absolute -bottom-px left-0 md:bottom-0 h-(--cat-underline) w-px origin-left bg-red"
+          className="cat-underline pointer-events-none absolute -bottom-px left-0 md:bottom-0 h-(--cat-underline) w-px origin-left bg-green"
         />
       </nav>
 
@@ -148,7 +148,7 @@ function MenuSections() {
             className="cat"
           >
             <SectionHeader id={`${section.id}-titel`} title={section.title} note={section.note} />
-            <ul className={dishes.length > 2 ? 'cat-list cat-list-2' : 'cat-list'}>
+            <ul className={dishes.every((d) => d.number == null) ? 'cat-list cat-list-2' : 'cat-list'}>
               {dishes.map((dish) => (
                 <li key={dish.id} className="break-inside-avoid">
                   <DishCard dish={dish} />

@@ -1,75 +1,66 @@
 import { historie } from '../content'
 import Layout from '../components/Layout'
 import Link from '../components/Link'
+import PalmLeaf from '../components/PalmLeaf'
 import Picture from '../components/Picture'
 
-// Historien: titel og indledning ved siden af gryden; fortællingen i én
-// læsespalte med kapitlerne; drømmen om at åbne igen som citat på grøn flade;
-// køkkenet i billeder; link til menuen.
+// Om Palmy (/historien): "Familien bag Palmy." over facaden, familien i to
+// linjer ved nr. 3, og derunder hele fortællingen (ordret) med citatet.
 function Historien() {
   const [first, pause, reopened] = historie.chapters
   return (
     <Layout>
-      <section className="story-hero">
-        <div className="page-head">
-          <p className="page-kicker">{historie.eyebrow}</p>
-          <h1 className="page-h1">{historie.heading}</h1>
-          <p className="page-lead">{historie.lead}</p>
+      <header className="page-head">
+        <h1 className="title-xl">{historie.heading}</h1>
+      </header>
+
+      <div className="wide-photo">
+        <Picture id="facade" priority sizes="(min-width: 1360px) 1300px, 100vw" className="block h-full w-full object-cover object-(--pos-facade)" />
+      </div>
+
+      <section className="about-row" aria-label={historie.eyebrow}>
+        <div className="about-photo">
+          <Picture id="nudler" sizes="(min-width: 768px) 46vw, 100vw" className="block h-full w-full object-cover" />
         </div>
-        <div className="story-hero-photo">
-          <Picture id="karry" priority sizes="(min-width: 768px) 44vw, 100vw" className="block h-full w-full object-cover" />
+        <div className="about-text">
+          <div className="about-short">
+            <p>{historie.short}</p>
+            <PalmLeaf className="about-leaf" />
+          </div>
+          <p className="tagline">{historie.tagline}</p>
         </div>
       </section>
 
-      <section className="story" aria-labelledby="historie-h2">
-        <h2 id="historie-h2" className="section-title">
+      <section className="story section" aria-labelledby="historie-h2">
+        <h2 id="historie-h2" className="title-md">
           {historie.h2}
         </h2>
         <div className="story-text">
-          {[first, pause].map((chapter) => (
+          {[first, pause, reopened].map((chapter) => (
             <div key={chapter.title}>
               <h3 className="story-chapter">{chapter.title}</h3>
               <p>{chapter.text}</p>
+              {chapter.quote && <blockquote className="story-quote">{chapter.quote}</blockquote>}
             </div>
           ))}
-        </div>
-      </section>
-
-      <blockquote className="story-quote bleed">
-        <p>{pause.quote}</p>
-      </blockquote>
-
-      <section className="story story-after" aria-label={reopened.title}>
-        <div className="story-photo">
-          <Picture id="koekkenWok" sizes="(min-width: 768px) 40vw, 100vw" className="block h-full w-full object-cover" />
-        </div>
-        <div className="story-text">
-          <div>
-            <h3 className="story-chapter">{reopened.title}</h3>
-            <p>{reopened.text}</p>
-          </div>
           <p>{historie.outro}</p>
+          <Link to="/menu" className="btn-line self-start no-underline">
+            {historie.menuLink} <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
 
-      <ul className="story-photos">
+      <ul className="photo-trio">
         <li>
-          <Picture id="nudler" sizes="(min-width: 768px) 33vw, 100vw" className="block h-full w-full object-cover" />
+          <Picture id="koekkenWok" sizes="(min-width: 768px) 33vw, 100vw" className="block h-full w-full object-cover" />
         </li>
         <li>
-          <Picture id="foraarsruller" sizes="(min-width: 768px) 33vw, 50vw" className="block h-full w-full object-cover" />
+          <Picture id="karry" sizes="(min-width: 768px) 33vw, 50vw" className="block h-full w-full object-cover" />
         </li>
         <li>
-          <Picture id="and" sizes="(min-width: 768px) 33vw, 50vw" className="block h-full w-full object-cover" />
+          <Picture id="spisesal" sizes="(min-width: 768px) 33vw, 50vw" className="block h-full w-full object-cover" />
         </li>
       </ul>
-
-      <div className="closing-line">
-        <p>{historie.closing}</p>
-        <Link to="/menu" className="btn no-underline">
-          {historie.menuLink}
-        </Link>
-      </div>
     </Layout>
   )
 }

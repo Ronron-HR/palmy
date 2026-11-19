@@ -1,8 +1,8 @@
-/* Palmy Spisested — design tokens (v5 "Weekendkøkkenet", nov. 2026: samme
+/* Palmy Spisested — design tokens (v6 "Mint").
  * tropiske palet, ny typografi og komposition). Komponenter refererer KUN til disse.
  *
  * Tokens ligger i Tailwinds @theme, så navnene både er CSS-variabler og
- * Tailwind-klasser (bg-cream, text-md, font-serif, ease-out …). Tailwinds egne
+ * Tailwind-klasser (bg-mint, text-md, font-serif, ease-out …). Tailwinds egne
  * standardværdier fjernes først, så kun disse tokens kan bruges. Mål, der ikke
  * følger skalaen, har navngivne tokens nederst (aldrig rå værdier i CSS).
  * `static` = alle variabler skrives til :root, også dem uden klasse — derfor
@@ -30,26 +30,26 @@
 
   /* ── 1. Handoff-tokens (ordret) ─────────────────────────────── */
 
-  /* Farver */
-  /* Palette fra palmy_handoff (nov. 2026): creme · skovgrøn · murstensrød ·
-     olivenguld. "black" er nu skovgrøn, så al tekst og alle bjælker følger. */
-  --color-cream: #F6EBD7;   /* sidebaggrund, tekst på grøn */
-  --color-cream-light: #FBF3E4; /* stemplets fyld */
-  --color-black: #14432F;   /* brødtekst, bjælker, knapper (skovgrøn) */
-  --color-green: #14432F;   /* overskrifter */
-  --color-green-dark: #0D3122; /* hover på grønne knapper */
-  --color-gold:  #B9B45A;   /* olivenguld: kun streger og dekoration, aldrig tekst på creme */
-  --color-olive-light: #D9D48A; /* link-hover/fokus på grøn */
-  --color-olive-tint: #E7E2B8;  /* valgmærker */
-  --color-red:   #A8321E;   /* numre, priser, STÆRK, hover på telefonknap */
-  --color-muted: #3C5A4B;   /* beskrivelser */
-  --color-line:  #DCCFB4;   /* 1 px-rækkeskillere */
+  /* Farver (v6 "Mint", Ronnys skærmdesign 19.11.2026): lys mint bund,
+     mørk skovgrøn til al tekst, streger og bjælker. Rød kun til STÆRK. */
+  --color-mint: #E3EDDA;        /* sidebaggrund */
+  --color-mint-deep: #D4E3C9;   /* valgmærker */
+  --color-paper: #F4F8EF;       /* kortet oven på heroens fotos */
+  --color-black: #0F4A2B;       /* bjælker og knapper */
+  --color-green: #0F4A2B;       /* tekst, overskrifter, streger */
+  --color-green-dark: #0A3820;  /* bundbjælken, hover på grøn */
+  --color-ink: #0F4A2B;
+  --color-muted: #3B6049;       /* beskrivelser: 6,4:1 på mint */
+  --color-red: #A8321E;         /* STÆRK */
+  --color-rule: #0F4A2B;        /* tynde streger */
+  --color-line: #A9C2A2;        /* 1 px-rækkeskillere */
+  --color-food: #1D1B18;        /* bund under billeder, før de er hentet */
 
-  /* Fonte */
-  /* Young Serif: lav kontrast og lidt buttet, som et malet caféskilt.
-     Hanken Grotesk: rolig, varm brødtekst. Begge selvhostede. */
-  --font-serif: "Young Serif", Georgia, serif;
-  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  /* Skrifter: Archivo (variabel bredde og vægt) til PALMY, overskrifter og
+     tekst; Libre Caslon Text kursiv til accenter, retnavne og priser. */
+  --font-display: "Archivo Variable", "Arial Black", sans-serif;
+  --font-serif: "Libre Caslon Text", Georgia, serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
 
   /* Typeskala */
   --text-xs: 14px;
@@ -199,9 +199,6 @@
   --num-col: clamp(40px, 5vw, 60px);
   --text-num: clamp(28px, 3vw, 36px);
   --text-price: clamp(21px, 2.1vw, 25px);
-  --color-food: #1D1B18;
-  --color-ink: #1B1E1A; /* sort tekst i heroen */
-  --color-rule-on-green: #3E6A50;
   --frame-max: 1320px;
   --text-page-h1: clamp(44px, 6.5vw, 84px);
   --text-section: clamp(36px, 5vw, 60px);

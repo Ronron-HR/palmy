@@ -97,8 +97,8 @@ export const frame = {
 export const nav = [
   { label: 'Forside', href: '/', desktop: false },
   { label: 'Menu', href: '/menu', main: true },
-  { label: 'Historien', href: '/historien', main: true },
-  { label: 'Billeder', href: '/billeder', main: true },
+  { label: 'Om Palmy', href: '/historien', main: true },
+  { label: 'Billeder', href: '/billeder' },
   { label: 'Anmeldelser', href: '/anmeldelser' },
   { label: 'Find os', href: '/find-os', main: true },
 ]
@@ -123,8 +123,17 @@ export const home = {
   familyLink: 'Historien',
   allReviews: 'Alle anmeldelser',
   allPhotos: 'Alle billeder',
-  menuHeading: 'Menukortet',
-  menuLead: 'Find nummeret på retten, og ring på',
+  selectedHeading: 'Menu',
+  selectedLabel: 'Udvalgte retter',
+  // Retterne på forsiden (numre fra data/menu.ts).
+  selected: ['2', '3', '6', '12'],
+  fullMenu: 'Se hele menukortet',
+}
+
+// Ring-rækken nederst på siderne (designet "Ring og bestil · nummer").
+export const ringRow = {
+  lead: 'Ring og bestil',
+  text: 'Bestil efter rettens nummer. Aftal tid og hent hos Palmy.',
 }
 
 // Anmeldelser (KOMPONENTER.md §7). Teksterne står i `google.reviews`.
@@ -136,7 +145,8 @@ export const reviewText = {
 
 // Menukortet (TEKST.md "Menu"). Retter og priser står KUN i data/menu.ts.
 export const menuText = {
-  pageHeading: 'Menukort',
+  pageHeading: 'Menu',
+  pageLabel: 'Hele kortet',
   navLabel: 'Menukategorier',
   printButton: 'Udskriv menukortet',
   spicy: 'STÆRK',
@@ -144,10 +154,9 @@ export const menuText = {
 
 // Forsidens hero (palmy_handoff INDHOLD.md / SIDE-FOR-SIDE.md).
 export const hero = {
-  eyebrow: 'Vietnamesisk køkken · Hjortshøj',
-  titleA: 'Lidt Vietnam.',
-  titleB: 'Helt hjemmelavet.',
-  sub: 'Familiens egne opskrifter, lavet af Thi og Nam i Hjortshøj.',
+  kicker: 'Vietnamesisk køkken · Hjortshøj',
+  tagline: ['Fra vores familie.', 'Til dit bord.'],
+  claim: ['Hjemmelavet.', 'Hver weekend.'],
   menuCta: 'Se menukortet',
   phoneCta: 'Ring og bestil',
 }
@@ -155,10 +164,6 @@ export const hero = {
 // Fælles sektioner fra palmy_handoff (INDHOLD.md "Gennemgående tekster").
 export const shared = {
   ringCta: 'Ring og bestil',
-  closing: {
-    default: { heading: 'Fra vores familie. Til dit bord.', text: 'Ring, bestil efter nummeret, og hent maden hos os i Hjortshøj.' },
-    menu: { heading: 'Fundet din ret? Ring og bestil.', text: 'Bestil efter rettens nummer. Forudbestil fra kl. 15.00.' },
-  },
   footerReviews: 'Anmeldelser',
   footerPrivacy: 'Privatliv',
   rollHeading: 'Maden, som den ser ud hos os',
@@ -202,7 +207,9 @@ const historieTekst = [
 // kan stå som citat. Kapiteloverskrifterne er blot navne på afsnittene.
 export const historie = {
   eyebrow: 'Historien · Familiedrevet',
-  heading: 'Thi og Nam i køkkenet.',
+  heading: 'Familien bag Palmy.',
+  short: 'Thi og Nam står selv i køkkenet hver fredag og lørdag. Maden laves efter familiens opskrifter.',
+  tagline: 'Fra vores køkken til dit bord.',
   lead: 'Palmy Spisested er en lille, familiedrevet vietnamesisk restaurant og takeaway i Hjortshøj ved Aarhus.',
   h2: 'Familiens opskrifter. Hver fredag og lørdag.',
   chapters: [
@@ -315,7 +322,7 @@ export const notFound = {
 // Find os (TEKST.md + prototypen "Palmy Sider").
 export const findOs = {
   eyebrow: 'Hjortshøj · Nord for Aarhus',
-  heading: 'Find os',
+  heading: 'Vi ses i Hjortshøj.',
   mapsCta: 'Åbn i Google Maps',
   reviewsCta: 'Se anmeldelser',
   band: ['Kun telefonisk bestilling', 'Bestil efter rettens nummer'],

@@ -6,11 +6,17 @@
 function NumberBadge({ number, size = 'normal' }) {
   if (number == null) return <span aria-hidden="true" className="block" />
   if (size !== 'large')
-    return <span className="dish-number tabular-nums">{number}</span>
+    return (
+      <span className="dish-number tabular-nums">
+        {/* Vist med to cifre som i designet (02, 12); læses op som "Nr. 2". */}
+        <span aria-hidden="true">{number.padStart(2, '0')}</span>
+        <span className="sr-only">Nr. {number}</span>
+      </span>
+    )
   const dims = size === 'large' ? 'size-16 text-lg' : 'size-(--circle) text-base'
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-circle bg-black font-bold text-cream tabular-nums ${dims}`}
+      className={`flex shrink-0 items-center justify-center rounded-circle bg-black font-bold text-mint tabular-nums ${dims}`}
     >
       {number}
     </span>

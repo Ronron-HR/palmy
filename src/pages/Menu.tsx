@@ -1,33 +1,28 @@
-import { business, home, hours, menuText } from '../content'
+import { hours, menuText } from '../content'
 import Layout from '../components/Layout'
-import SideTitel from '../components/SideTitel'
 import MenuSections from '../components/menu/MenuSections'
 
-// /menu: sidetitel med tider og nummer → sticky kategori-nav → hele menuen →
-// "Udskriv menukortet" → footer. Retter og priser kun fra data/menu.ts.
+// /menu: "Menu | Hele kortet" med tiderne → sticky kategori-nav → hele
+// menuen → "Udskriv menukortet" → ring-rækken. Retter og priser kun fra
+// data/menu.ts.
 function MenuPage() {
   return (
     <Layout menuPage closing="menu">
-      <SideTitel
-        kicker={hours.line}
-        lead={
-          <>
-            {home.menuLead}{' '}
-            <a href={`tel:${business.phoneHref}`} className="whitespace-nowrap tabular-nums">
-              {business.phoneDisplay}
-            </a>
-            . {hours.preorderShort}.
-          </>
-        }
-      >
-        {menuText.pageHeading}
-      </SideTitel>
+      <header className="page-head">
+        <div className="title-pair">
+          <h1 className="title-xl">{menuText.pageHeading}</h1>
+          <p className="title-pair-label">{menuText.pageLabel}</p>
+        </div>
+        <p className="page-lead">
+          {hours.line}. {hours.preorderShort}.
+        </p>
+      </header>
       <MenuSections />
       <div className="mt-14">
         <button
           type="button"
           onClick={() => window.print()}
-          className="btn btn-outline press"
+          className="btn-line press"
         >
           {menuText.printButton}
         </button>

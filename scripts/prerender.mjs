@@ -33,12 +33,12 @@ async function main() {
     throw new Error(`prerender: index.html mangler ${ROOT_TAG}`)
   }
 
-  // Preload af de to skrifter, første skærm bruger (Young Serif 400 og
-  // Hanken Grotesk variabel — latin-subset, woff2). Vite hasher filnavnene,
-  // så de findes her efter build.
+  // Preload af de skrifter, første skærm bruger (Archivo variabel og Libre
+  // Caslon kursiv — latin-subset, woff2). Vite hasher filnavnene, så de
+  // findes her efter build.
   const CRITICAL_FONTS = [
-    /^young-serif-latin-400-normal-[\w-]+\.woff2$/,
-    /^hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/,
+    /^archivo-latin-standard-normal-[\w-]+\.woff2$/,
+    /^libre-caslon-text-latin-400-italic-[\w-]+\.woff2$/,
   ]
   const assetFiles = await readdir(join(dist, 'assets'))
   const preloadFor = () =>

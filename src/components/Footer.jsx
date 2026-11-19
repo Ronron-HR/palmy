@@ -1,53 +1,53 @@
 import { business, hours, shared, social, ui } from '../content'
 import Link from './Link'
+import RingRow from './RingRow'
 
-// Afslutning på alle sider: grøn flade med sidens sidste linje og nummeret,
-// derefter adresse, tider og links. id="kontakt", så gamle links til
-// /#kontakt stadig lander her. Bunden har plads til ring-baren på mobil.
+// Afslutning: ring-rækken (undtagen på sider, der selv har nummeret stort)
+// og den mørkegrønne bundbjælke med navn, adresse, nummer og links.
+// id="kontakt", så gamle links til /#kontakt stadig lander her.
 function Footer({ closing = 'default' }) {
-  const c = shared.closing[closing] ?? shared.closing.default
   return (
-    <footer id="kontakt" className="site-footer">
-      <div className="frame mx-auto">
-        <div className="footer-top">
-          <div>
-            <h2 className="footer-heading">{c.heading}</h2>
-            <p className="footer-text">{c.text}</p>
-          </div>
-          <p className="footer-call">
-            <span>{shared.ringCta}</span>
-            <a href={`tel:${business.phoneHref}`} className="footer-phone tabular-nums">
+    <>
+      {closing !== 'none' && (
+        <div className="frame mx-auto">
+          <RingRow />
+        </div>
+      )}
+      <footer id="kontakt" className="site-footer">
+        <div className="frame mx-auto footer-bar">
+          <Link to="/" className="footer-word no-underline">
+            Palmy
+          </Link>
+          <p className="footer-address">
+            <a href={business.googleMapsUrl} target="_blank" rel="noopener" className="no-underline">
+              {business.street}
+            </a>{' '}
+            ·{' '}
+            <a href={`tel:${business.phoneHref}`} className="whitespace-nowrap no-underline tabular-nums">
               {business.phoneDisplay}
             </a>
           </p>
+          <p className="footer-hours">{hours.line}</p>
+          <ul className="footer-links">
+            <li>
+              <Link to="/billeder">Billeder</Link>
+            </li>
+            <li>
+              <Link to="/anmeldelser">{shared.footerReviews}</Link>
+            </li>
+            <li>
+              <a href={social.instagram}>{ui.instagram}</a>
+            </li>
+            <li>
+              <a href={social.facebook}>{ui.facebook}</a>
+            </li>
+            <li>
+              <Link to="/privatliv">{shared.footerPrivacy}</Link>
+            </li>
+          </ul>
         </div>
-
-        <div className="footer-meta">
-          <p>
-            <a href={business.googleMapsUrl} target="_blank" rel="noopener">
-              {business.street}
-              <br />
-              {business.postalCode} {business.city}
-            </a>
-          </p>
-          <p>
-            {hours.line}
-            <br />
-            {hours.preorderShort}
-          </p>
-          <p>
-            <a href={social.instagram}>{ui.instagram}</a>
-            <br />
-            <a href={social.facebook}>{ui.facebook}</a>
-          </p>
-          <p>
-            <Link to="/anmeldelser">{shared.footerReviews}</Link>
-            <br />
-            <Link to="/privatliv">{shared.footerPrivacy}</Link>
-          </p>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   )
 }
 

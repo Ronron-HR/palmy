@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 // Selvhostede skrifter (privatlivspolitikken: intet hentes fra Google).
-import '@fontsource/young-serif/latin-400.css'
-import '@fontsource-variable/hanken-grotesk/wght.css'
+import '@fontsource-variable/archivo/standard.css'
+import '@fontsource/libre-caslon-text/latin-400.css'
+import '@fontsource/libre-caslon-text/latin-400-italic.css'
+import '@fontsource/libre-caslon-text/latin-700.css'
 import './index.css'
 import App from './App.jsx'
 
