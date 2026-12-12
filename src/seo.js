@@ -165,10 +165,18 @@ const SITE_SUFFIX = ` · ${business.name}`
 const ROUTES = {
   '/': {
     title: `${business.name} | Vietnamesisk restaurant i ${business.city}`,
-    description: `${business.name} i ${business.city} serverer frisklavet vietnamesisk mad. Se menuen, find åbningstider og ring og bestil takeaway – vi har åbent ${hours.daysLong}.`,
+    description: `${business.name} i ${business.city} serverer frisklavet vietnamesisk mad. Se ugens pakke og menuen, find åbningstider og bestil takeaway på sms eller telefon. Vi har åbent ${hours.daysLong}.`,
     robots: 'index, follow',
     jsonLd: () => [restaurantSchema(), websiteSchema()],
     sitemap: { priority: '1.0', changefreq: 'monthly' },
+  },
+  // Pakkernes priser er forslag (data/pakker.ts) og står derfor ikke i schema.org.
+  '/pakker': {
+    title: `Pakker${SITE_SUFFIX} · vietnamesisk takeaway i ${business.city}`,
+    description: `Faste pakker til afhentning hos ${business.name} i ${business.city}: til én, til to og til familien. Bestil pakkens nummer på sms eller telefon.`,
+    robots: 'index, follow',
+    jsonLd: () => [],
+    sitemap: { priority: '0.9', changefreq: 'monthly' },
   },
   '/menu': {
     title: `Menukort${SITE_SUFFIX} – vietnamesisk mad i ${business.city}`,
@@ -256,6 +264,7 @@ export function getRouteSeo(pathname) {
 // alt, der ikke findes.
 export const PRERENDER_ROUTES = [
   { path: '/', file: 'index.html' },
+  { path: '/pakker', file: 'pakker.html' },
   { path: '/menu', file: 'menu.html' },
   { path: '/historien', file: 'historien.html' },
   { path: '/billeder', file: 'billeder.html' },

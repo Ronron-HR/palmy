@@ -2,6 +2,7 @@ import { usePathname } from './hooks/usePathname'
 import { useDocumentHead } from './hooks/useDocumentHead'
 import Home from './pages/Home'
 import MenuPage from './pages/Menu'
+import Pakker from './pages/Pakker'
 import Historien from './pages/Historien'
 import Billeder from './pages/Billeder'
 import Anmeldelser from './pages/Anmeldelser'
@@ -17,6 +18,7 @@ import NotFound from './pages/NotFound'
 // rute bor i src/seo.js.
 const PAGES = {
   '/': Home,
+  '/pakker': Pakker,
   '/menu': MenuPage,
   '/historien': Historien,
   '/billeder': Billeder,
