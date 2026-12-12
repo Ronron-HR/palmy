@@ -1,5 +1,6 @@
 import { anmeldelser, google, reviewsWithText } from '../content'
 import Layout from '../components/Layout'
+import Pil from '../components/Pil'
 import Anmeldelse from '../components/Anmeldelse'
 
 // /anmeldelser: scoren stort til venstre, citaterne ordret til højre.
@@ -19,7 +20,7 @@ function Anmeldelser() {
           <p className="score-num tabular-nums">{google.rating}</p>
           <p className="score-text">på Google · {google.count} anmeldelser</p>
           <a href={google.url} target="_blank" rel="noopener" className="btn-line mt-6 no-underline">
-            {anmeldelser.writeReview} <span aria-hidden="true">↗</span>
+            {anmeldelser.writeReview} <Pil retning="op" />
           </a>
         </aside>
         <div>

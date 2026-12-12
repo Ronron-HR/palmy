@@ -1,5 +1,6 @@
 import { billeder, social } from '../content'
 import Layout from '../components/Layout'
+import Pil from '../components/Pil'
 import Galleri from '../components/Galleri'
 
 // /billeder: alle fotos og loops én gang, i spalter med deres eget format.
@@ -16,7 +17,7 @@ function Billeder() {
       <Galleri />
       <p className="mt-12">
         <a href={social.instagram} className="btn-line no-underline">
-          {billeder.follow} <span aria-hidden="true">↗</span>
+          {billeder.follow} <Pil retning="op" />
         </a>
       </p>
     </Layout>

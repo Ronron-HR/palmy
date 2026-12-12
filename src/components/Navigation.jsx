@@ -70,7 +70,7 @@ export function MobileMenu() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="mobilmenu"
-        className="absolute top-2 right-(--gutter-mobile) flex min-h-(--tap-min) min-w-(--tap-min) items-center justify-center menu-toggle md:hidden"
+        className="absolute right-(--gutter-mobile) menu-open-btn flex min-h-(--tap-min) min-w-(--tap-min) items-center justify-center menu-toggle md:hidden"
       >
         {ui.menuOpen}
       </button>

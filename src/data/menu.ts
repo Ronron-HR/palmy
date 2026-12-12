@@ -121,7 +121,7 @@ const source: DishSource[] = [
     number: '8',
     name: 'Risnudler med rejer og grøntsager',
     description:
-      'Tom Yum Goong – med løg, porre, bambusskud, majs, rød chili og svampe',
+      'Tom Yum Goong, med løg, porre, bambusskud, majs, rød chili og svampe',
     price: 95,
     spicy: true,
     section: 'hovedretter',
@@ -327,7 +327,7 @@ function assertMenuNumberIntegrity(allDishes: Dish[]): void {
   if (missing.length > 0) {
     throw new Error(
       `menu.ts: nummer ${missing.join(', ')} mangler. Det trykte kort bruger ` +
-        `${REQUIRED_NUMBER_RANGE.min}–${REQUIRED_NUMBER_RANGE.max}, og hvert nummer skal findes præcis én gang.`,
+        `${REQUIRED_NUMBER_RANGE.min} til ${REQUIRED_NUMBER_RANGE.max}, og hvert nummer skal findes præcis én gang.`,
     )
   }
 }

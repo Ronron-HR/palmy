@@ -1,79 +1,82 @@
-import { anmeldelser, google, hero, home, reviewsWithText, reviewText, shared } from '../content'
-import { forsidePakker } from '../data/pakker'
+import { anmeldelser, google, hero, home, reviewsWithText, reviewText, vaeg } from '../content'
+import { pakker, forsideVaeg } from '../data/pakker'
 import { useUgensPakke } from '../hooks/useUgensPakke'
 import Anmeldelse from '../components/Anmeldelse'
-import BilledRulle from '../components/BilledRulle'
+import EkstraIPosen from '../components/EkstraIPosen'
+import Hero from '../components/Hero'
 import Layout from '../components/Layout'
 import Link from '../components/Link'
-import PakkeRow from '../components/PakkeRow'
+import LoopVideo from '../components/LoopVideo'
+import PakkeFlise from '../components/PakkeFlise'
+import Pil from '../components/Pil'
 import Saadan from '../components/Saadan'
 
-// Forside: ugens pakke i første skærm (Hero) · tre pakker som rækker ·
-// "Sådan bestiller du" · køkkenet (billedrullen og familien) · gæsternes
-// anmeldelser med link til Google · ring-rækken (Footer).
+// Forside ("pakkevæggen"): topbånd med krog og åbningstid · seks pakker med
+// foto, pris og "Spar" synlige samtidig · noget ekstra i posen · sådan
+// bestiller du (med sms'en vist) · køkkenet · gæsternes anmeldelser.
+// Footeren afslutter; "Ring og bestil"-rækken er erstattet af Sådan bestiller du.
 function Home() {
   const ugens = useUgensPakke()
   return (
-    <Layout sign="full">
-      <section aria-labelledby="pakker-titel" className="section">
-        <div className="title-pair">
-          <h2 id="pakker-titel" className="title-xl">
-            {home.packagesHeading}
-          </h2>
-          <p className="title-pair-label">{home.packagesLabel}</p>
-        </div>
-        <ul className="selected pack-list">
-          {forsidePakker.map((pakke) => (
+    <Layout closing="none">
+      <Hero />
+
+      <section aria-labelledby="pakker-titel">
+        <h2 id="pakker-titel" className="sr-only">
+          {home.packagesHeading}
+        </h2>
+        <ul className="vaeg">
+          {forsideVaeg(ugens).map((pakke, i) => (
             <li key={pakke.nr}>
-              <PakkeRow pakke={pakke} ugens={pakke.nr === ugens.nr} />
+              <PakkeFlise pakke={pakke} ugens={pakke.nr === ugens.nr} indeks={i} />
             </li>
           ))}
         </ul>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/pakker" className="btn-line no-underline">
-            {home.allPackages} <span aria-hidden="true">→</span>
+        <div className="vaeg-note">
+          <Link to="/pakker" className="vaeg-alle no-underline">
+            {vaeg.allPackages(pakker.length)} <Pil />
           </Link>
-          <Link to="/menu" className="btn-line no-underline">
-            {home.fullMenu} <span aria-hidden="true">→</span>
-          </Link>
+          <p>{vaeg.note}</p>
         </div>
       </section>
 
+      <EkstraIPosen />
+
       <Saadan />
 
-      <section aria-labelledby="rulle-titel" className="section">
-        <div className="title-pair">
-          <h2 id="rulle-titel" className="title-xl">
+      <section aria-labelledby="koekken-titel" className="section kitchen">
+        <figure className="kitchen-media">
+          <LoopVideo id="wokRejer" className="kitchen-video" />
+        </figure>
+        <div>
+          <h2 id="koekken-titel" className="sr-only">
             {home.kitchenHeading}
           </h2>
-          <p className="title-pair-label">{shared.rollHeading}</p>
-        </div>
-        <p className="tagline mt-6">{hero.claim.join(' ')}</p>
-        <p className="kitchen-text">
-          {home.family}{' '}
-          <Link to="/historien" className="text-link">
-            {home.familyLink}
-          </Link>
-        </p>
-        <div className="mt-8">
-          <BilledRulle label={shared.rollHeading} />
+          <p className="claim">
+            {hero.claim[0]}
+            <br />
+            {hero.claim[1]}
+          </p>
+          <p className="kitchen-text">
+            {home.family}{' '}
+            <Link to="/historien" className="text-link">
+              {home.familyLink}
+            </Link>
+          </p>
         </div>
       </section>
 
       <section aria-labelledby="gaester-titel" className="section reviews-layout">
         <div className="score">
-          <h2 id="gaester-titel" className="title-md">
+          <h2 id="gaester-titel" className="title-sm">
             {home.reviewsHeading}
           </h2>
           <p className="score-text">{reviewText.summary(google)}</p>
           <p className="caption">{reviewText.checked(google)}</p>
-          <p className="mt-6 flex flex-col items-start gap-3">
-            <a href={google.url} target="_blank" rel="noopener" className="btn-line no-underline">
-              {anmeldelser.writeReview} <span aria-hidden="true">↗</span>
+          <p className="mt-4">
+            <a href={google.url} target="_blank" rel="noopener" className="text-link link-tap">
+              {anmeldelser.writeReview} <Pil retning="op" />
             </a>
-            <Link to="/anmeldelser" className="text-link">
-              {home.allReviews}
-            </Link>
           </p>
         </div>
         <div>

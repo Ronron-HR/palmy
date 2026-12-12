@@ -1,4 +1,4 @@
-import { business, hours, shared, social, ui } from '../content'
+import { bestilling, business, home, hours, shared, social, ui } from '../content'
 import Link from './Link'
 import RingRow from './RingRow'
 
@@ -29,8 +29,11 @@ function Footer({ closing = 'default' }) {
             <a href={`tel:${business.phoneHref}`} className="whitespace-nowrap no-underline tabular-nums">
               {business.phoneDisplay}
             </a>
+            {bestilling.smsHeleUgen && ` (${home.footerPhoneNote})`}
           </p>
-          <p className="footer-hours">{hours.line}</p>
+          <p className="footer-hours">
+            {hours.line}. {home.footerPreorder}.
+          </p>
           <ul className="footer-links">
             <li>
               <Link to="/billeder">Billeder</Link>

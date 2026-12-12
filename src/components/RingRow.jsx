@@ -1,4 +1,5 @@
 import { business, ringRow, sms } from '../content'
+import SmsLink from './SmsLink'
 
 // "Ring og bestil · 81 75 42 99" med forklaringen ved siden af. Afslutter
 // forsiden, menuen og de øvrige sider (Footer).
@@ -11,9 +12,7 @@ function RingRow() {
       </a>
       <div className="ring-row-text">
         <p>{ringRow.text}</p>
-        <a href={sms.href(sms.body)} className="btn-fill press mt-4 no-underline">
-          {sms.cta}
-        </a>
+        <SmsLink className="btn-fill press mt-4 no-underline">{sms.cta}</SmsLink>
       </div>
     </div>
   )

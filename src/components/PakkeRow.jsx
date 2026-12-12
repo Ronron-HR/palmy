@@ -1,7 +1,10 @@
-import { pakkerText, sms, top } from '../content'
+import { pakkerText, sms } from '../content'
 import { formatKr } from '../data/menu'
+import { SPAR_MIN, spar } from '../data/pakker'
+import SmsLink from './SmsLink'
 
-// Pakkerækken: [P1] [navn, hvem den er til, indhold] [pris] og et sms-link.
+// Pakkerækken (menukortet): [P1] [navn, hvem den er til, indhold] [pris og
+// "Spar X kr."] og et sms-link, som åbner bestil-arket.
 // Samme række og hårlinje som menukortets retter (stil: .menu-row), så
 // pakker og retter læses som ét kort. `ugens` sætter mærket "Ugens pakke".
 function PakkeRow({ pakke, ugens = false, action = true }) {
@@ -19,7 +22,7 @@ function PakkeRow({ pakke, ugens = false, action = true }) {
 
       <p className="pack-prices flex flex-col items-end whitespace-nowrap tabular-nums">
         <span className="price pack-price">{formatKr(pakke.pris)}</span>
-        <span className="pack-single">{top.single(pakke.enkeltpris)}</span>
+        {spar(pakke) >= SPAR_MIN && <span className="pack-single">{pakkerText.menuSave(spar(pakke))}</span>}
       </p>
 
       <ul className="pack-items">
@@ -29,9 +32,9 @@ function PakkeRow({ pakke, ugens = false, action = true }) {
       </ul>
 
       {action && (
-        <a href={sms.href(sms.pakkeBody(pakke))} className="pack-sms">
+        <SmsLink pakke={pakke} className="pack-sms">
           {sms.rowCta(pakke.nr)}
-        </a>
+        </SmsLink>
       )}
     </div>
   )

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { SECTIONS, getDishesBySection } from '../../data/menu'
 import { menuText, pakkerText } from '../../content'
 import { pakker } from '../../data/pakker'
+import Link from '../Link'
 import PakkeRow from '../PakkeRow'
+import Pil from '../Pil'
 import SectionHeader from './SectionHeader'
 import DishCard from './DishCard'
 
@@ -154,13 +156,20 @@ function MenuSections() {
           >
             <SectionHeader id={`${section.id}-titel`} title={section.title} note={section.note} />
             {section.id === PAKKER.id ? (
-              <ul className="cat-list">
-                {pakker.map((pakke) => (
-                  <li key={pakke.nr} className="break-inside-avoid">
-                    <PakkeRow pakke={pakke} />
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="cat-list">
+                  {pakker.map((pakke) => (
+                    <li key={pakke.nr} className="break-inside-avoid">
+                      <PakkeRow pakke={pakke} />
+                    </li>
+                  ))}
+                </ul>
+                <p className="pack-note">
+                  <Link to="/pakker" className="text-link link-tap">
+                    {pakkerText.seeAll} <Pil />
+                  </Link>
+                </p>
+              </>
             ) : (
               <ul className={dishes.every((d) => d.number == null) ? 'cat-list cat-list-2' : 'cat-list'}>
                 {dishes.map((dish) => (

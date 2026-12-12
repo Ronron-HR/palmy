@@ -8,7 +8,7 @@ import MenuSections from '../components/menu/MenuSections'
 // data/menu.ts.
 function MenuPage() {
   return (
-    <Layout menuPage closing="menu">
+    <Layout closing="menu">
       <header className="page-head">
         <div className="title-pair">
           <h1 className="title-xl">{menuText.pageHeading}</h1>

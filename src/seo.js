@@ -20,7 +20,7 @@ const OG_IMAGE = {
   width: 1200,
   height: 630,
   // Logoet på grøn (scripts/make-og.mjs), ingen anden tekst.
-  alt: `${business.name} – logo med to palmer på mørkegrøn`,
+  alt: `${business.name}, logo med to palmer på mørkegrøn`,
   type: 'image/jpeg',
 }
 
@@ -52,7 +52,7 @@ function priceRange() {
     .filter((d) => d.section === 'hovedretter')
     .flatMap((d) => (d.price != null ? [d.price] : (d.variants ?? []).map((v) => v.price)))
   if (prices.length === 0) return undefined
-  return `${Math.min(...prices)}–${Math.max(...prices)} kr`
+  return `${Math.min(...prices)} til ${Math.max(...prices)} kr`
 }
 
 function postalAddress() {
@@ -88,7 +88,7 @@ export function menuSchema() {
   return {
     '@type': 'Menu',
     '@id': `${SITE_URL}/menu#menu`,
-    name: `Menukort – ${business.name}`,
+    name: `Menukort, ${business.name}`,
     url: abs('/menu'),
     inLanguage: 'da',
     hasMenuSection: SECTIONS.map((section) => {
@@ -179,29 +179,29 @@ const ROUTES = {
     sitemap: { priority: '0.9', changefreq: 'monthly' },
   },
   '/menu': {
-    title: `Menukort${SITE_SUFFIX} – vietnamesisk mad i ${business.city}`,
-    description: `Hele menukortet fra ${business.name} i ${business.city} – hjemmelavede forårsruller, stegte nudler, Bún, karry og børnemenu med priser. Ring og bestil takeaway efter nummer.`,
+    title: `Menukort${SITE_SUFFIX} · vietnamesisk mad i ${business.city}`,
+    description: `Hele menukortet fra ${business.name} i ${business.city}: hjemmelavede forårsruller, stegte nudler, Bún, karry og børnemenu med priser. Ring og bestil takeaway efter nummer.`,
     robots: 'index, follow',
     jsonLd: () => [restaurantSchema({ fullMenu: true })],
     sitemap: { priority: '0.9', changefreq: 'monthly' },
   },
   '/historien': {
-    title: `Om Palmy${SITE_SUFFIX} – familien bag den vietnamesiske restaurant`,
-    description: `Familien bag ${business.name} i ${business.city} – startet af Thi og Nam med familiens opskrifter, sat på pause og nu genåbnet hver fredag og lørdag.`,
+    title: `Om Palmy${SITE_SUFFIX} · familien bag den vietnamesiske restaurant`,
+    description: `Familien bag ${business.name} i ${business.city}, startet af Thi og Nam med familiens opskrifter, sat på pause og nu genåbnet hver fredag og lørdag.`,
     robots: 'index, follow',
     jsonLd: () => [],
     sitemap: { priority: '0.7', changefreq: 'yearly' },
   },
   '/billeder': {
-    title: `Billeder${SITE_SUFFIX} – fra køkkenet og spisesalen`,
+    title: `Billeder${SITE_SUFFIX} · fra køkkenet og spisesalen`,
     description: `Billeder og korte videoer fra køkkenet og spisesalen hos ${business.name} i ${business.city}.`,
     robots: 'index, follow',
     jsonLd: () => [],
     sitemap: { priority: '0.6', changefreq: 'monthly' },
   },
   '/anmeldelser': {
-    title: `Anmeldelser${SITE_SUFFIX} – det siger gæsterne`,
-    description: `Læs gæsternes Google-anmeldelser af ${business.name} i ${business.city} – ${google.rating} i gennemsnit – og skriv din egen.`,
+    title: `Anmeldelser${SITE_SUFFIX} · det siger gæsterne`,
+    description: `Læs gæsternes Google-anmeldelser af ${business.name} i ${business.city}, ${google.rating} i gennemsnit, og skriv din egen.`,
     robots: 'index, follow',
     jsonLd: () => [],
     sitemap: { priority: '0.6', changefreq: 'monthly' },
@@ -230,7 +230,7 @@ const ROUTES = {
     jsonLd: () => [],
   },
   '/bestilling': {
-    title: `Bestilling – internt opslag${SITE_SUFFIX}`,
+    title: `Bestilling, internt opslag${SITE_SUFFIX}`,
     description: `Internt opslagsværktøj til personalet hos ${business.name}.`,
     robots: 'noindex, nofollow',
     jsonLd: () => [],

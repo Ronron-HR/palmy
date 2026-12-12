@@ -1,5 +1,6 @@
 import { historie } from '../content'
 import Layout from '../components/Layout'
+import Pil from '../components/Pil'
 import Link from '../components/Link'
 import PalmLeaf from '../components/PalmLeaf'
 import Picture from '../components/Picture'
@@ -45,7 +46,7 @@ function Historien() {
           ))}
           <p>{historie.outro}</p>
           <Link to="/menu" className="btn-line self-start no-underline">
-            {historie.menuLink} <span aria-hidden="true">→</span>
+            {historie.menuLink} <Pil />
           </Link>
         </div>
       </section>

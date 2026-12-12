@@ -1,13 +1,15 @@
 import { business, shared, sms } from '../content'
+import SmsLink from './SmsLink'
 
 // De to veje til en bestilling, altid i samme rækkefølge: sms (hovedknap) og
-// telefon. Med `pakke` er sms'en udfyldt med pakkens nummer og navn.
-function Bestil({ pakke, className = '' }) {
+// telefon. Sms-knappen åbner bestil-arket (SmsLink); med `pakke` er det
+// udfyldt med pakkens nummer og navn.
+function Bestil({ pakke = null, className = '' }) {
   return (
     <div className={`order-actions ${className}`}>
-      <a href={sms.href(pakke ? sms.pakkeBody(pakke) : sms.body)} className="btn-fill press no-underline">
+      <SmsLink pakke={pakke} className="btn-fill press no-underline">
         {sms.cta}
-      </a>
+      </SmsLink>
       <a href={`tel:${business.phoneHref}`} className="btn-line btn-lg press no-underline">
         {shared.ringCta} <span aria-hidden="true">·</span>{' '}
         <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>

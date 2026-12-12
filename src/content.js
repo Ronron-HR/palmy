@@ -45,16 +45,16 @@ export const hours = {
   preorderStart, // '15:00'
   openTime, // '16:00'
   closeTime, // '20:30'
-  time: `${dk(openTime)}⁠–⁠${dk(closeTime)}`,
+  time: `${dk(openTime)} til ${dk(closeTime)}`,
   schedule: [
-    { day: 'Fredag', time: `${dk(openTime)}⁠–⁠${dk(closeTime)}` },
-    { day: 'Lørdag', time: `${dk(openTime)}⁠–⁠${dk(closeTime)}` },
+    { day: 'Fredag', time: `${dk(openTime)} til ${dk(closeTime)}` },
+    { day: 'Lørdag', time: `${dk(openTime)} til ${dk(closeTime)}` },
   ],
-  note: 'Vi har kun åbent fredag og lørdag – så kig forbi, mens vi har åbent.',
+  note: 'Vi har kun åbent fredag og lørdag, så kig forbi, mens vi har åbent.',
   // Hvad note'en reelt fortæller: de øvrige dage er der lukket (jf. FAQ).
   closedNote: 'Resten af ugen har vi lukket.',
-  // TEKST.md: "Åbningstider skrives altid sådan: Fredag og lørdag 16.00–20.30".
-  line: `Fredag og lørdag ${dk(openTime)}–${dk(closeTime)}`,
+  // Ordlyd uden tankestreg (ombygning 2): "Fredag og lørdag 16.00 til 20.30".
+  line: `Fredag og lørdag ${dk(openTime)} til ${dk(closeTime)}`,
   // Skiltets og bjælkernes undertekst (TEKST.md).
   preorderShort: `Forudbestil fra kl. ${dk(preorderStart)} fredag og lørdag`,
   // Find os' to guldblokke. Almindelige mellemrum, så linjerne brydes som i
@@ -116,7 +116,31 @@ export const nav = [
 // om det, køkkenet skal bruge: navn, bestilling, hentedag og hentetid. Intet
 // sendes eller gemmes af hjemmesiden.
 // ⚠️ Sms-bestilling hele ugen er IKKE bekræftet af ejerne endnu (dec. 2026).
-const smsLinjer = (bestilling) => ['Hej Palmy.', 'Navn: ', ...bestilling, 'Hentes (dag og kl.): '].join('\n')
+// Flaget nedenfor er derfor false: siden lover kun forudbestilling fra kl.
+// 15 samme dag. Sæt det til true, når ejerne har sagt ja til sms hele ugen.
+export const bestilling = {
+  smsHeleUgen: false,
+}
+
+// "3", "3 og 10", "3, 5 og 10".
+const opremsning = (liste) =>
+  liste.length <= 1 ? (liste[0] ?? '') : `${liste.slice(0, -1).join(', ')} og ${liste[liste.length - 1]}`
+
+// Felterne står altid i denne rækkefølge: Navn, Bestilling, (valg), Ekstra,
+// Hentes. "Ekstra" kommer kun med, hvis gæsten har valgt noget.
+const smsLinjer = (bestillingLinjer, { navn = '', ekstra = [], hentes = '' } = {}) =>
+  [
+    'Hej Palmy.',
+    `Navn: ${navn}`,
+    ...bestillingLinjer,
+    ...(ekstra.length > 0 ? [`Ekstra: ${ekstra.join(', ')}`] : []),
+    `Hentes (dag og kl.): ${hentes}`,
+  ].join('\n')
+
+const pakkeLinjer = (pakke, antal = 1, valg = '') => [
+  `Bestilling: Pakke ${pakke.nr} ${pakke.navn} x ${antal}`,
+  ...(pakke.valg ? [`${pakke.valg}: ${valg}`] : []),
+]
 
 export const sms = {
   cta: 'Sms din bestilling',
@@ -125,9 +149,12 @@ export const sms = {
   // Uden pakke: gæsten skriver selv retternes numre.
   body: smsLinjer(['Bestilling (nr. og antal): ']),
   // Med pakke: "Bestilling: Pakke P1 Palmy for to x 1" og det, gæsten selv
-  // skal vælge i pakken (fx "Hovedretter nr.: ").
-  pakkeBody: (pakke) =>
-    smsLinjer([`Bestilling: Pakke ${pakke.nr} ${pakke.navn} x 1`, ...(pakke.valg ? [`${pakke.valg}: `] : [])]),
+  // skal vælge i pakken (fx "Hovedretter nr.: "). Virker uden JavaScript.
+  pakkeBody: (pakke) => smsLinjer(pakkeLinjer(pakke)),
+  // Bestil-arket: samme skabelon, udfyldt. `pakke` kan være null (fri tekst i `fri`).
+  arkBody: ({ pakke, antal, valg, fri, navn, ekstra, hentes }) =>
+    smsLinjer(pakke ? pakkeLinjer(pakke, antal, valg) : [`Bestilling (nr. og antal): ${fri}`], { navn, ekstra, hentes }),
+  opremsning,
   // "sms:NUMMER?&body=" er den form, både iPhone og Android forstår
   // (iPhone læser "&body=", Android "?body="). Teksten URL-kodes, så æ, ø, å
   // og linjeskift kommer rigtigt frem.
@@ -154,6 +181,8 @@ export const home = {
   allReviews: 'Alle anmeldelser',
   allPhotos: 'Alle billeder',
   fullMenu: 'Se hele menukortet',
+  footerPhoneNote: 'sms eller ring',
+  footerPreorder: `Forudbestil fra kl. ${dk(preorderStart)}`,
   packagesHeading: 'Pakker',
   packagesLabel: 'Ét nummer, hele aftensmaden',
   allPackages: 'Se alle pakker',
@@ -164,21 +193,44 @@ export const home = {
 // Forsidens første skærm: ugens pakke og næste åbningstid.
 export const top = {
   h1: 'Vietnamesisk takeaway i Hjortshøj',
+  hook: 'Weekendens pakker.',
+  hookSub: 'Ét nummer, hele aftensmaden.',
   weekLabel: 'Ugens pakke',
   single: (kr) => `Enkeltvis ${kr} kr.`,
-  preorder: 'Forudbestil nu.',
+  // Efter åbningstiden: hvad gæsten kan gøre nu. Afhænger af flaget
+  // bestilling.smsHeleUgen (ejernes ja er ikke givet endnu).
+  preorder: bestilling.smsHeleUgen ? 'Forudbestil på sms nu.' : `Forudbestil fra kl. ${Number(preorderStart.slice(0, 2))} samme dag.`,
   orderNow: 'Bestil til afhentning.',
+}
+
+// Pakkevæggen på forsiden og /pakker.
+export const vaeg = {
+  save: (kr) => `Spar ${kr} kr.`,
+  week: 'UGENS PAKKE',
+  order: 'Bestil',
+  allPackages: (n) => `Se alle ${n} pakker`,
+  note: '"Spar" er forskellen til menukortets priser for det samme. Billederne viser en af retterne i pakken. "Hovedret" er en af dem til 95 kr. på kortet.',
+  hint: 'Pakkens indhold',
+}
+
+// Noget ekstra i posen? (forsiden)
+export const ekstra = {
+  heading: 'Noget ekstra i posen?',
+  sub: 'Sæt det på i samme sms.',
+  onlyWithMain: 'Kun med en hovedret.',
 }
 
 // Siden /pakker.
 export const pakkerText = {
   heading: 'Pakker',
   label: 'Faste pakker til afhentning',
-  lead: 'Bestil pakkens nummer på sms eller telefon, og hent hos Palmy fredag eller lørdag.',
+  lead: 'Tryk Bestil på en pakke, skriv navn og hentetid, og send sms\'en. Hent hos Palmy fredag eller lørdag.',
+  seeAll: 'Se pakkerne med billeder',
   weekMark: 'Ugens pakke',
   choose: 'Valgfri hovedret: vælg blandt de hovedretter, der koster 95 kr. på menukortet.',
   chooseLink: 'Se hovedretterne',
   menuNote: 'Bestil pakkens nummer. Enkeltretterne står nedenfor.',
+  menuSave: (kr) => `Spar ${kr} kr.`,
 }
 
 // Ring-rækken nederst på siderne (designet "Ring og bestil · nummer").
@@ -227,36 +279,74 @@ export const steps = {
   heading: 'Sådan bestiller du',
   items: [
     {
-      title: 'Sms eller ring',
-      text: `Skriv til ${business.phoneDisplay}: dit navn, pakkens eller retternes numre og antal, og hvilken dag og tid du henter. Ringer du, spørger vi om det samme.`,
+      title: 'Vælg en pakke og tryk Bestil',
+      text: 'Skriv dit navn og hvornår du henter. Din sms-app åbner med det hele udfyldt.',
     },
     { title: 'Få svar', text: 'Vi svarer og bekræfter din bestilling og hentetiden.' },
     {
       title: 'Hent hos Palmy',
-      text: `${street}, ${city}. Afhentning fredag og lørdag fra kl. ${dk(openTime)} til ${dk(closeTime)}.`,
+      text: `${street}. Fredag og lørdag fra kl. ${dk(openTime)} til ${dk(closeTime)}.`,
     },
   ],
+  previewLabel: 'SÅDAN SER DIN SMS UD',
+  // Eksempel på sms'en, linje for linje (samme felter som skabelonen).
+  preview: [
+    'Hej Palmy.',
+    'Navn: Dit navn',
+    'Bestilling: Pakke P1 Palmy for to x 1',
+    'Hovedretter nr.: 3 og 10',
+    'Hentes (dag og kl.): Fredag kl. 17.30',
+  ],
+  call: 'Ring og bestil',
+}
+
+// Bestil-arket (dialog). Intet gemmes; teksten sendes kun via sms:-linket.
+export const ark = {
+  close: 'Luk',
+  noPack: 'Din bestilling',
+  free: 'Bestilling (nr. og antal)',
+  count: 'Antal pakker',
+  mains: (n) => `Hovedretter nr. (${n} til 95 kr.)`,
+  mainsHint: 'Vælg blandt hovedretterne til 95 kr.',
+  mainsLink: 'Se hovedretterne',
+  mainN: (i) => `Hovedret ${i}`,
+  notMain: (nr) => `Nr. ${nr} er ikke en af hovedretterne til 95 kr.`,
+  extra: 'Ekstra i posen',
+  name: 'Dit navn',
+  namePlaceholder: 'Fornavn er nok',
+  freeError: 'Skriv, hvad du vil bestille.',
+  nameError: 'Skriv dit navn, så vi ved, hvem posen er til.',
+  pickup: 'Hentes',
+  time: 'Klokkeslæt',
+  timePlaceholder: 'Vælg tid',
+  timeError: 'Vælg en hentetid.',
+  total: 'I alt',
+  submit: 'Åbn sms med bestillingen',
+  micro: 'Din egen sms-app åbner med teksten udfyldt. Du sender den selv, og vi svarer med en bekræftelse. Siden gemmer intet af det, du skriver.',
+  preorderMicro: 'Vi tager imod forudbestilling fra kl. 15 fredag og lørdag.',
+  ring: 'Hellere ringe?',
+  saving: (pris, kr, enkelt) => `${pris} kr. · spar ${kr} kr. i forhold til enkeltvis ${enkelt} kr.`,
 }
 
 // Skiltet "Bestil på forhånd" øverst på forsiden (TEKST.md "Forside").
 export const sign = {
   heading: 'Bestil på forhånd',
-  lead: 'Ring og bestil efter nummeret på menukortet, så er maden klar, når du kommer.',
+  lead: 'Ring eller send en sms med nummeret fra menukortet, så er maden klar, når du kommer.',
   blocks: [
     {
       label: 'Afhentning:',
       text: `Fra kl. ${dk(openTime)} og frem til lukketid kl. ${dk(closeTime)}`,
     },
-    { label: 'Bestilling:', text: 'Kun over telefonen, bestil efter nummer.' },
+    { label: 'Bestilling:', text: 'Ring eller send en sms, og bestil efter nummer.' },
   ],
 }
 
 // Familiens tekst, ordret. Brug `historie.chapters` til visning.
 const historieTekst = [
-    'Palmy Spisested er en familiedrevet restaurant, startet af Thi og Nam. Med familiens opskrifter som fundament åbnede de deres vietnamesiske restaurant i Danmark – og den blev hurtigt et sted med mange glade, loyale gæster.',
+    'Palmy Spisested er en familiedrevet restaurant, startet af Thi og Nam. Med familiens opskrifter som fundament åbnede de deres vietnamesiske restaurant i Danmark, og den blev hurtigt et sted med mange glade, loyale gæster.',
     'Da livet ændrede sig, satte de restauranten på pause for at fokusere på uddannelse, arbejde og familie. Men drømmen om en dag at åbne igen forsvandt aldrig.',
     'I dag har de valgt at genåbne i Hjortshøj. Restauranten har åbent hver fredag og lørdag fra kl. 16.00 til 20.30, hvor de personligt tilbereder maden med samme kærlighed og omhu som altid.',
-    'Når du besøger os, håber vi du får mere end et godt måltid – en oplevelse, hvor smagen og stemningen bringer dig tættere på vietnamesisk mad lavet med hjertet.',
+    'Når du besøger os, håber vi du får mere end et godt måltid, en oplevelse, hvor smagen og stemningen bringer dig tættere på vietnamesisk mad lavet med hjertet.',
 ]
 
 // Historien er en rækkefølge, så den vises som tre kapitler: opskrifterne, pausen
@@ -279,7 +369,7 @@ export const historie = {
     { title: 'Genåbnet i Hjortshøj', text: historieTekst[2] },
   ],
   outro: historieTekst[3],
-  closing: 'Kom forbi og smag selv – fredag eller lørdag.',
+  closing: 'Kom forbi og smag selv, fredag eller lørdag.',
   menuLink: 'Se menukortet',
 }
 
@@ -289,7 +379,7 @@ export const billeder = {
   eyebrow: 'Fra køkkenet',
   heading: 'Billeder',
   follow: 'Følg med på Instagram',
-  intro: 'Fra køkkenet og spisesalen – optaget hos os i Hjortshøj.',
+  intro: 'Fra køkkenet og spisesalen, optaget hos os i Hjortshøj.',
   captions: [
     'Nr. 3 · Stegte nudler med kylling',
     'Nr. 2 · Fem små forårsruller',
@@ -355,6 +445,7 @@ export const privatliv = {
       title: 'Bestilling',
       paragraphs: [
         { text: 'Bestilling og forudbestilling sker over telefon eller sms. Vi gemmer ikke dine oplysninger digitalt gennem hjemmesiden. Din bestilling håndteres direkte af os i restauranten.' },
+        { text: 'Bestil-arket på hjemmesiden gemmer intet. Det åbner blot din egen sms-app med teksten udfyldt.' },
       ],
     },
     {
@@ -382,7 +473,7 @@ export const findOs = {
   heading: 'Vi ses i Hjortshøj.',
   mapsCta: 'Åbn i Google Maps',
   reviewsCta: 'Se anmeldelser',
-  band: ['Kun telefonisk bestilling', 'Bestil efter rettens nummer'],
+  band: ['Bestil på sms eller telefon', 'Bestil efter rettens nummer'],
   followHeading: 'Følg med fra køkkenet',
   region: 'Nord for Aarhus.',
   blocks: [
@@ -405,7 +496,7 @@ export const faq = {
     },
     {
       question: 'Hvilken slags mad laver I?',
-      answer: 'Vietnamesisk mad efter familiens egne opskrifter – blandt andet hjemmelavede forårsruller, stegte nudler, Bún og rød karry. Der er også en lille børnemenu.',
+      answer: 'Vietnamesisk mad efter familiens egne opskrifter, blandt andet hjemmelavede forårsruller, stegte nudler, Bún og rød karry. Der er også en lille børnemenu.',
     },
   ],
 }
@@ -420,7 +511,7 @@ export const reviewsWithText = google.reviews.filter((r) => r.text)
 export const internt = {
   bestilling: {
     heading: 'Bestilling',
-    subheading: `${business.name} — internt opslag`,
+    subheading: `${business.name}, internt opslag`,
     placeholder: 'Nummer eller navn…',
     searchLabel: 'Søg efter menunummer eller retnavn',
     clear: 'Ryd søgning',
@@ -429,11 +520,11 @@ export const internt = {
     noMatch: (q) => `Intet match for "${q}"`,
     empty: 'Tast et menunummer eller søg på navn',
     allNumbers: 'Alle numre',
-    home: '← Forsiden',
+    home: 'Forsiden',
   },
   print: {
     heading: 'Menukort',
-    back: '← Tilbage til menukortet',
+    back: 'Tilbage til menukortet',
     print: 'Udskriv / gem som PDF',
   },
 }

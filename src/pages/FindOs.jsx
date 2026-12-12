@@ -1,6 +1,8 @@
 import { business, faq, findOs, hours, shared, sms, social, ui } from '../content'
 import Layout from '../components/Layout'
+import Pil from '../components/Pil'
 import Picture from '../components/Picture'
+import SmsLink from '../components/SmsLink'
 
 // /find-os: "Vi ses i Hjortshøj." ved facaden; adresse og tider som en
 // tabel; nummeret stort til højre; derunder kortet og spørgsmål og svar.
@@ -55,9 +57,7 @@ function FindOs() {
             <br />
             <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
           </a>
-          <a href={sms.href(sms.body)} className="btn-fill press no-underline">
-            {sms.cta}
-          </a>
+          <SmsLink className="btn-fill press no-underline">{sms.cta}</SmsLink>
         </div>
       </section>
 
@@ -68,13 +68,13 @@ function FindOs() {
           </h2>
           <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
             <a href={business.googleMapsUrl} target="_blank" rel="noopener" className="text-link">
-              {findOs.mapsCta} ↗
+              {findOs.mapsCta} <Pil retning="op" />
             </a>
             <a href={social.instagram} className="text-link">
-              {ui.instagram} ↗
+              {ui.instagram} <Pil retning="op" />
             </a>
             <a href={social.facebook} className="text-link">
-              {ui.facebook} ↗
+              {ui.facebook} <Pil retning="op" />
             </a>
           </p>
         </div>
