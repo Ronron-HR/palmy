@@ -40,6 +40,8 @@ export type Pakke = {
   fotoPos: string
   // Tæt beskæring (skala fra tokens.css --crop-solo-scale).
   fotoZoom?: boolean
+  // Billedet er stemning fra køkkenet og viser ikke pakkens retter (flisen mærkes).
+  fotoKoekken?: boolean
   // Pakken indeholder en ret, menukortet markerer som stærk.
   staerk?: boolean
 }
@@ -221,15 +223,17 @@ export const pakker: Pakke[] = [
     ],
     enkeltpris: 225,
     pris: 205,
-    foto: 'koekkenKarry',
-    fotoTekst: 'Karry fra køkkenet: kokosmælk og forårsløg i gryden. Pakken har rød og grøn karry.',
+    // Ingen foto af selve retterne endnu: billedet er fra køkkenet og siger det.
+    foto: 'koekkenWok',
+    fotoKoekken: true,
+    fotoTekst: 'Fra køkkenet: en wok med grøntsager og kødstykker i orange sovs over gasblus. Billedet viser ikke selve pakkens retter.',
     kort: 'Rød og grøn karry, ekstra ris, rejechips',
-    fotoPos: '50% 40%',
+    fotoPos: '40% 35%',
   },
   {
     nr: 'P8',
     navn: 'Stærk aften',
-    til: 'Til to, der kan lide det stærkt',
+    til: 'Til to',
     gruppe: 'en-og-to',
     indhold: [
       { antal: 1, tekst: 'Nr. 8 Tom Yum Goong', stk: retPris('8') },
@@ -239,10 +243,12 @@ export const pakker: Pakke[] = [
     enkeltpris: 235,
     pris: 215,
     valg: 'Nr. 10 med oksekød eller kylling',
-    foto: 'koekkenWok',
-    fotoTekst: 'Rød karry i wokken i køkkenet. Pakken har nr. 10 rød karry og nr. 8 Tom Yum Goong.',
+    // Ingen foto af selve retterne endnu: billedet er fra køkkenet og siger det.
+    foto: 'koekkenKarry',
+    fotoKoekken: true,
+    fotoTekst: 'Fra køkkenet: en pande med lys, flødeagtig sovs, svampe og forårsløg over gasblus. Billedet viser ikke selve pakkens retter.',
     kort: 'Tom Yum Goong, rød karry, 5 små forårsruller',
-    fotoPos: '40% 35%',
+    fotoPos: '50% 40%',
     staerk: true,
   },
 ]
@@ -271,7 +277,8 @@ export const pakkeGrupper: { id: PakkeGruppeId; titel: string }[] = [
   { id: 'familie', titel: 'Til familien' },
 ]
 
-// De seks pakker, forsidens pakkevæg viser. Ugens pakke flyttes forrest.
+// De seks pakker, forsidens pakkevæg viser, i fast rækkefølge. Ugens pakke får
+// kun et mærke (ellers ville fliserne bytte plads, når siden er hentet).
 const FORSIDE = ['P1', 'P3', 'P5', 'P7', 'P8', 'P2']
 
 /** "Spar" i hele kroner: enkeltpris minus pakkepris. Regnes altid, skrives aldrig. */
@@ -294,8 +301,7 @@ export const ugensPakker: { fra: string; pakke: string }[] = [
   { fra: '2027-01-18', pakke: 'P1' },
   { fra: '2027-01-25', pakke: 'P8' },
   { fra: '2027-02-01', pakke: 'P3' },
-  { fra: '2027-02-08', pakke: 'P4' },
-  { fra: '2027-02-15', pakke: 'P5' },
+  { fra: '2027-02-08', pakke: 'P5' },
 ]
 
 // ── Integritet (fejler build/dev med det samme) ──────────────
@@ -334,6 +340,9 @@ function assertPakker(): void {
   }
   ugensPakker.forEach((uge, i) => {
     if (!numre.has(uge.pakke)) throw new Error(`pakker.ts: ugens pakke ${uge.pakke} (${uge.fra}) findes ikke.`)
+    if (!FORSIDE.includes(uge.pakke)) {
+      throw new Error(`pakker.ts: ugens pakke ${uge.pakke} (${uge.fra}) står ikke på forsidens pakkevæg og kan ikke mærkes der.`)
+    }
     // 1970-01-01 var en torsdag: dagNr % 7 === 4 er en mandag.
     if (dagNr(uge.fra) % 7 !== 4) throw new Error(`pakker.ts: ${uge.fra} er ikke en mandag.`)
     if (i > 0 && dagNr(uge.fra) - dagNr(ugensPakker[i - 1].fra) !== 7) {
@@ -353,11 +362,8 @@ const pakkeMedNr = (nr: string): Pakke => {
   return p
 }
 
-/** Pakkevæggens rækkefølge: ugens pakke først, ellers de seks faste (og den nederste falder ud). */
-export function forsideVaeg(ugens: Pakke): Pakke[] {
-  const nr = FORSIDE.includes(ugens.nr) ? [ugens.nr, ...FORSIDE.filter((x) => x !== ugens.nr)] : [ugens.nr, ...FORSIDE.slice(0, 5)]
-  return nr.map(pakkeMedNr)
-}
+/** Pakkevæggens fliser i fast rækkefølge. */
+export const forsideVaeg: Pakke[] = FORSIDE.map(pakkeMedNr)
 
 /** Hovedretterne gæsten må vælge i pakkerne: dem til 95 kr. på menukortet. */
 export const erHovedretTil95 = (nr: string): boolean => hovedretterTil95.some((d) => d.number === nr)

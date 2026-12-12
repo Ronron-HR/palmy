@@ -30,6 +30,7 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
           className={pakke.fotoZoom ? 'flise-img flise-img-zoom' : 'flise-img'}
           style={{ objectPosition: pakke.fotoPos }}
         />
+        {pakke.fotoKoekken && <span className="flise-koekken">{vaeg.kitchenPhoto}</span>}
         {ugens && <span className="flise-uge">{vaeg.week}</span>}
         {besparelse >= SPAR_MIN && <span className="flise-spar tabular-nums">{vaeg.save(besparelse)}</span>}
       </span>

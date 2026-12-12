@@ -26,12 +26,12 @@ export const images = {
   koekkenWok: {
     dir: 'food', handoff: 'koekken-wok-rejer', webpOnly: true,
     sizes: [[320, 400], [480, 600], [800, 1000], [1200, 1500]],
-    alt: 'Wok med rød karry over gasblus i Palmys køkken',
+    alt: 'Wok med grøntsager og kødstykker i orange sovs over gasblus i Palmys køkken',
   },
   koekkenKarry: {
     dir: 'food', handoff: 'koekken-karry', webpOnly: true,
     sizes: [[320, 400], [480, 600], [800, 1000], [1080, 1350]],
-    alt: 'Karry med kokosmælk og forårsløg simrer over gasblus',
+    alt: 'Pande med lys, flødeagtig sovs, svampe og forårsløg over gasblus i Palmys køkken',
   },
   karry: {
     dir: 'food',

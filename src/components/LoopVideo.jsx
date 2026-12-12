@@ -7,8 +7,9 @@ import { videos, videoSources } from '../media'
 // - Afspilles kun, når mindst 50 % er i billedet; pauses, så snart den forlader.
 // - prefers-reduced-motion: reduce eller navigator.connection.saveData:
 //   afspilning startes aldrig — kun posterbilledet vises.
+// `noscriptPoster`: uden JavaScript lægges posteren oven på videoen (forælderen skal være position: relative).
 // `eager`: i første skærm står posteren i markuppen, så den er sidens LCP.
-function LoopVideo({ id, className = '', style, eager = false }) {
+function LoopVideo({ id, className = '', style, eager = false, noscriptPoster = false }) {
   const ref = useRef(null)
   const sources = videoSources(videos[id])
 
@@ -54,6 +55,7 @@ function LoopVideo({ id, className = '', style, eager = false }) {
   }, [sources.poster])
 
   return (
+    <>
     <video
       ref={ref}
       className={className}
@@ -71,6 +73,13 @@ function LoopVideo({ id, className = '', style, eager = false }) {
       <source src={sources.webm} type="video/webm" />
       <source src={sources.mp4} type="video/mp4" />
     </video>
+    {/* Uden JavaScript: posterbilledet oven på den tomme video. */}
+    {noscriptPoster && (
+      <noscript>
+        <img src={sources.poster} alt="" className="video-noscript" width={720} height={1280} />
+      </noscript>
+    )}
+    </>
   )
 }
 
