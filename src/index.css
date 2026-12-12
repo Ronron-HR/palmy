@@ -2111,9 +2111,6 @@ input:focus-visible + .ark-box {
   outline: var(--focus-width) solid var(--color-green);
   outline-offset: 3px;
 }
-.ark-tid {
-  margin-top: var(--space-2);
-}
 .ark-sammenlign {
   margin-bottom: var(--space-2);
   font-size: 13px;
@@ -2334,4 +2331,18 @@ input:focus-visible + .ark-box {
 
 .nowrap-del {
   white-space: nowrap;
+}
+
+.ark-reply {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-green);
+  font-size: 14px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.ark-sent {
+  margin-top: 0;
+  margin-bottom: var(--space-3);
 }

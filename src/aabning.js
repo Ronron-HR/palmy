@@ -87,45 +87,35 @@ export function naesteAabning(date) {
   }
 }
 
-// ── Hentetider ───────────────────────────────────────────────
+// ── Hentedage ────────────────────────────────────────────────
+// Siden lover ingen klokkeslæt: Palmy svarer på bestillingen med, hvor lang
+// tid der går, og gæsten svarer ja eller nej. Gæsten vælger kun dagen.
 
-// Forberedelsestid før første mulige hentetid i dag (minutter). ANTAGET;
-// ret, når ejerne har svaret.
-export const FORBEREDELSE_MIN = 30
-const TRIN_MIN = 15
-
-// 1020 → "17.00"
-const klokkeslaet = (min) => `${Math.floor(min / 60)}.${String(min % 60).padStart(2, '0')}`
+/** Er der åbent, men tæt på lukketid (fra hours.lateFrom, ANTAGET)? Så siger siden: ring og hør. */
+export function erSentIAften(date) {
+  const { dato, ugedag, minutter: nu } = danskTid(date)
+  return erAabenDag(dato, ugedag) && nu >= minutter(hours.lateFrom) && nu < minutter(hours.closeTime)
+}
 
 /**
- * De næste åbne dage, gæsten kan hente på, med mulige klokkeslæt i kvarterer
- * fra åbning til sidste hentetid (hours.lastPickup, ANTAGET). I dag tæller kun,
- * hvis der er en tid mindst FORBEREDELSE_MIN minutter frem. Lukkedage
+ * De næste åbne dage, gæsten kan hente på: i dag, hvis der er åbent eller åbnes
+ * i dag og det ikke er tæt på lukketid, ellers næste åbne dage. Lukkedage
  * (hours.closedDates) springes over.
- * → [{ dato, label: "Fredag 18/12", tider: ["16.00", "16.15", …] }]
+ * → [{ dato, label: "Fredag 18/12" }]
  */
 export function afhentningsdage(date, antal = 2) {
   const { dato, ugedag, minutter: nu } = danskTid(date)
-  const aaben = minutter(hours.openTime)
-  const sidste = minutter(hours.lastPickup)
   const dage = []
   for (let i = 0; i <= HORISONT_DAGE && dage.length < antal; i++) {
     const d = plusDage(dato, i)
     const dag = (ugedag + i) % 7
     if (!erAabenDag(d, dag)) continue
-    let fra = aaben
-    if (i === 0) fra = Math.max(aaben, Math.ceil((nu + FORBEREDELSE_MIN) / TRIN_MIN) * TRIN_MIN)
-    const tider = []
-    for (let t = fra; t <= sidste; t += TRIN_MIN) tider.push(klokkeslaet(t))
-    if (tider.length === 0) continue
+    if (i === 0 && nu >= minutter(hours.lateFrom)) continue
     const navn = UGEDAGE[dag]
-    dage.push({ dato: d, label: `${navn[0].toUpperCase()}${navn.slice(1)} ${dagMaaned(d)}`, tider })
+    dage.push({ dato: d, label: `${navn[0].toUpperCase()}${navn.slice(1)} ${dagMaaned(d)}` })
   }
   return dage
 }
-
-/** Er der en hentetid tilbage i dag (dansk tid)? */
-export const harHentetidIDag = (date) => afhentningsdage(date, 1)[0]?.dato === danskTid(date).dato
 
 /** Datoen (dansk) for den første dag, gæsten kan hente på: bruges til ugens pakke. */
 export const foersteHentedag = (date) => afhentningsdage(date, 1)[0]?.dato ?? danskTid(date).dato

@@ -1,4 +1,4 @@
-import { harHentetidIDag, naesteAabning } from '../aabning'
+import { erSentIAften, naesteAabning } from '../aabning'
 import { google, hours, reviewText, sms, top } from '../content'
 import { useNu } from '../hooks/useNu'
 import SmsLink from './SmsLink'
@@ -10,8 +10,8 @@ import SmsLink from './SmsLink'
 function Hero() {
   const nu = useNu()
   const status = nu ? naesteAabning(nu) : { aaben: false, tekst: hours.openFallback }
-  // Åbent, men ingen hentetid tilbage i aften: sig, at man kan ringe.
-  const ringIAften = status.aaben && nu && !harHentetidIDag(nu)
+  // Åbent, men tæt på lukketid: sig, at man kan ringe.
+  const ringIAften = status.aaben && nu && erSentIAften(nu)
 
   return (
     <section aria-labelledby="hero-titel" className="topband">

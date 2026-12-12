@@ -3,7 +3,7 @@ import { useBestil } from '../hooks/useBestil'
 
 // Et sms-link, der virker uden JavaScript: href er den udfyldte skabelon
 // (med pakke, hvis angivet). Med JavaScript åbner et tryk i stedet
-// bestil-arket, hvor gæsten skriver navn og hentetid. Modifier-klik og
+// bestil-arket, hvor gæsten skriver navn og hentedag. Modifier-klik og
 // midterklik går uændret til sms:-linket.
 // Når 81 75 42 99 ikke kan modtage sms (bestilling.smsModtages false), er det et
 // opkald: href er tel:, og en pakke åbner arket som huskeseddel. `kunSms`

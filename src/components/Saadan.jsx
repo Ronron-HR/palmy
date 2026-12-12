@@ -1,9 +1,9 @@
 import { bestilling, business, sms, steps } from '../content'
 import SmsLink from './SmsLink'
 
-// "Sådan bestiller du": tre trin, derefter sms'en vist linje for linje, og
+// "Sådan bestiller du": fire trin, derefter sms'en vist linje for linje, og
 // de to bestillingsknapper. Sms-eksemplet bruger samme felter som skabelonen
-// (navn, bestilling, hentetid). `actions={false}`, når ring-rækken med de
+// (navn, bestilling, hentedag). `actions={false}`, når ring-rækken med de
 // samme knapper følger lige efter.
 function Saadan({ id = 'saadan-titel', actions = true }) {
   return (

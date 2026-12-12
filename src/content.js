@@ -28,7 +28,7 @@ export const business = {
 const preorderStart = '15:00' // telefonen åbner for forudbestilling
 const openTime = '16:00' // første afhentning
 const closeTime = '20:30' // lukketid
-const lastPickup = '20:15' // sidste hentetid, gæsten kan vælge (ANTAGET, ikke bekræftet af ejerne)
+const lateFrom = '20:00' // fra da er det tæt på lukketid, og siden siger: ring og hør (ANTAGET, ikke bekræftet af ejerne)
 const dk = (t) => t.replace(':', '.') // '16:00' → '16.00' (dansk visning)
 
 export const hours = {
@@ -49,7 +49,7 @@ export const hours = {
   preorderStart, // '15:00'
   openTime, // '16:00'
   closeTime, // '20:30'
-  lastPickup, // '20:15' (ANTAGET)
+  lateFrom, // '20:00' (ANTAGET)
   time: `${dk(openTime)}\u00a0til\u00a0${dk(closeTime)}`,
   schedule: [
     { day: 'Fredag', time: `${dk(openTime)}\u00a0til\u00a0${dk(closeTime)}` },
@@ -65,7 +65,6 @@ export const hours = {
   // Find os' to guldblokke. Almindelige mellemrum, så linjerne brydes som i
   // prototypen.
   preorderLine: `Ring og forudbestil allerede fra kl. ${dk(preorderStart)}.`,
-  pickupLine: `Afhentning fra kl. ${dk(openTime)} og frem til vi lukker kl. ${dk(closeTime)}.`,
 }
 
 // Sociale profiler (oplyst af ejeren, nov. 2026).
@@ -121,8 +120,9 @@ export const nav = [
 
 // ── Sms-bestilling ───────────────────────────────────────────
 // Knappen åbner gæstens egen sms-app med nummeret og en skabelon, der beder
-// om det, køkkenet skal bruge: navn, bestilling, hentedag og hentetid. Intet
-// sendes eller gemmes af hjemmesiden.
+// om det, køkkenet skal bruge: navn, bestilling og hentedag. Der vælges ingen
+// hentetid: Palmy svarer med, hvor lang tid der går, og gæsten svarer ja eller
+// nej (Ron 12.12.2026, Telegram 2472). Intet sendes eller gemmes af hjemmesiden.
 // `smsHeleUgen`: læser ejerne sms'er før kl. 15 på åbningsdagen? Ja (Ron
 // 12.12.2026, "de kan godt læse før"). Sat til false lover siden kun
 // forudbestilling fra kl. 15 samme dag.
@@ -151,7 +151,7 @@ const smsLinjer = (bestillingLinjer, { navn = '', oensker = '', ekstra = [], hen
     ...bestillingLinjer,
     ...(oensker ? [`Ønsker: ${oensker}`] : []),
     ...(ekstra.length > 0 ? [`Ekstra: ${ekstra.join(', ')}`] : []),
-    `Hentes (dag og kl.): ${hentes}`,
+    `Hentes: ${hentes}`,
   ].join('\n')
 
 const pakkeLinjer = (pakke, antal = 1, valg = '') => [
@@ -221,7 +221,7 @@ export const top = {
   weekLabel: 'Ugens pakke',
   // Statuslinjens 2. linje (pin-ikon foran).
   pickup: `Kun afhentning · ${street}`,
-  // Åbent, men ingen hentetid tilbage i aften (sidste hentetid er ANTAGET).
+  // Åbent, men tæt på lukketid (grænsen er ANTAGET, hours.lateFrom).
   lateNow: 'Ring, hvis du vil hente i aften.',
 }
 
@@ -282,8 +282,8 @@ export const afhent = {
   heading: 'Hent selv i Hjortshøj.',
   route: 'Rutevejledning',
   choose: bestilling.smsModtages
-    ? 'Du vælger hentetiden, når du bestiller. Vi svarer og bekræfter den.'
-    : 'Du siger hentetiden, når du ringer. Vi bekræfter den.',
+    ? 'Du vælger dagen. Vi svarer med, hvor lang tid der går, og du svarer ja eller nej.'
+    : 'Du siger dagen, når du ringer. Vi siger, hvor lang tid der går.',
 }
 
 // Noget ekstra i posen? (forsiden)
@@ -298,8 +298,8 @@ export const pakkerText = {
   heading: 'Pakker',
   label: 'Faste pakker til afhentning',
   lead: bestilling.smsModtages
-    ? `Tryk Bestil, skriv navn og hentetid, og send bestillingen. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`
-    : `Tryk Bestil, skriv navn og hentetid, og ring med huskesedlen foran dig. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`,
+    ? `Tryk Bestil, skriv navn og hentedag, og send bestillingen. Palmy svarer med, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`
+    : `Tryk Bestil, skriv navn og hentedag, og ring med huskesedlen foran dig. Vi siger, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`,
   seeAll: 'Se pakkerne med billeder',
   weekMark: 'Ugens pakke',
   choose: 'Valgfri hovedret: vælg blandt de hovedretter, der koster 95 kr. på menukortet.',
@@ -310,7 +310,7 @@ export const pakkerText = {
 // Ring-rækken nederst på siderne (designet "Ring og bestil · nummer").
 export const ringRow = {
   lead: 'Ring og bestil',
-  text: 'Sig eller skriv dit navn, numrene du vil have, og hvornår du henter. Hent hos Palmy.',
+  text: 'Sig dit navn, numrene du vil have, og hvilken dag du henter. Vi siger, hvor lang tid der går. Hent hos Palmy.',
 }
 
 // Anmeldelser (KOMPONENTER.md §7). Teksterne står i `google.reviews`.
@@ -363,33 +363,37 @@ export const shared = {
 }
 
 // "Sådan bestiller du" (forside og /pakker). Samme tre ting som sms-skabelonen
-// beder om: navn, bestilling og hentetid. Gælder også, når man ringer.
+// beder om: navn, bestilling og hentedag. Gælder også, når man ringer.
 export const steps = {
   heading: 'Sådan bestiller du',
   items: [
     sm
       ? {
-          title: 'Vælg en pakke og tryk Bestil',
-          text: 'Skriv dit navn og hvornår du henter. Din sms-app åbner med det hele udfyldt.',
+          title: 'Send din bestilling',
+          text: 'Vælg en pakke og tryk Bestil. Skriv navn og hentedag. Din sms-app åbner med det hele udfyldt.',
         }
       : {
-          title: 'Vælg en pakke og ring',
-          text: 'Tryk Bestil og skriv navn og hentetid, så har du en huskeseddel at læse op, når du ringer.',
+          title: 'Ring og bestil',
+          text: 'Tryk Bestil og skriv navn og hentedag, så har du en huskeseddel at læse op, når du ringer.',
         },
     sm
       ? {
-          title: 'Få svar',
+          title: 'Få svar med ventetid',
           text: bestilling.smsHeleUgen
-            ? 'Vi svarer og bekræfter din bestilling og hentetiden.'
-            : `Vi læser sms'er fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Så svarer vi og bekræfter din bestilling og hentetiden.`,
+            ? 'Palmy svarer med, hvor lang tid der går.'
+            : `Vi læser sms'er fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Så svarer Palmy med, hvor lang tid der går.`,
         }
       : {
-          title: 'Få bekræftelse',
-          text: `Ring fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Vi bekræfter din bestilling og hentetiden.`,
+          title: 'Få ventetiden at vide',
+          text: `Ring fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Vi siger, hvor lang tid der går.`,
         },
     {
+      title: 'Svar ja eller nej',
+      text: 'Passer ventetiden, så svar ja. Passer den ikke, så svar nej.',
+    },
+    {
       title: 'Hent selv hos Palmy',
-      text: `${street}, ${postalCode} ${city}. Fredag og lørdag kl.\u00a0${dk(openTime)} til ${dk(closeTime)}. Vi har ingen levering.`,
+      text: `${street}, ${postalCode} ${city}. ${hours.line}. Vi har ingen levering.`,
     },
   ],
   previewLabel: 'SÅDAN SER DIN SMS UD',
@@ -399,7 +403,7 @@ export const steps = {
     'Navn: Dit navn',
     'Bestilling: Pakke P1 Palmy for to x 1',
     'Hovedretter nr.: 3 og 10',
-    'Hentes (dag og kl.): Fredag 18/12 kl. 17.30',
+    'Hentes: Fredag',
   ],
   call: 'Ring og bestil',
 }
@@ -426,16 +430,13 @@ export const ark = {
   namePlaceholder: 'Fornavn er nok',
   freeError: 'Skriv, hvad du vil bestille.',
   nameError: 'Skriv dit navn, så vi ved, hvem posen er til.',
-  pickup: 'Hentes',
+  pickup: 'Hentedag',
   pickupNote: `Du henter selv på ${street}. Vi leverer ikke.`,
-  time: 'Klokkeslæt',
-  timePlaceholder: 'Vælg tid',
-  timeError: 'Vælg en hentetid.',
   total: 'I alt',
   submit: 'Åbn sms med bestillingen',
   submitDesktop: 'Send fra din telefon',
   micro: sm
-    ? 'Din egen sms-app åbner med teksten udfyldt. Du sender den selv, og vi svarer med en bekræftelse. Siden gemmer intet af det, du skriver.'
+    ? 'Din egen sms-app åbner med teksten udfyldt. Du sender den selv. Siden gemmer intet af det, du skriver.'
     : 'Teksten er en huskeseddel til opkaldet. Siden gemmer intet af det, du skriver.',
   allergy: 'Spørg om allergener, når du bestiller.',
   // Genvej, når arket åbnes uden pakke (fra bundbjælken).
@@ -455,18 +456,23 @@ export const ark = {
   inApp: `Åbner sms-appen ikke herfra, så tryk Kopiér bestilling og indsæt den i en besked til ${business.phoneDisplay}.`,
   // Efter tryk: næste skridt (siden kan ikke vide, om sms'en blev sendt).
   sentTitle: "Send sms'en i din sms-app",
-  sentBody: 'Bestillingen er først modtaget, når Palmy svarer dig.',
+  sentBody: 'Palmy svarer med, hvor lang tid der går. Svar ja eller nej. Først når Palmy har svaret, er bestillingen modtaget.',
   backTitle: "Sendte du sms'en?",
-  backBody: "Du får svar fra Palmy på sms. Svaret er din bekræftelse.",
+  backBody: 'Palmy svarer med, hvor lang tid der går. Svar ja eller nej.',
   help: `Åbnede din sms-app ikke, eller var teksten tom? Kopiér bestillingen og send den til ${business.phoneDisplay}, eller ring.`,
   desktopSentTitle: "Send sms'en fra din telefon",
   edit: 'Ret bestillingen',
   callInstead: `Hellere ringe? ${business.phoneDisplay}`,
-  // Huskeseddel (smsModtages false) og ingen hentetider.
+  // Huskeseddel (smsModtages false).
   memoTitle: 'Din huskeseddel til opkaldet',
   memoCall: `Ring og bestil · ${business.phoneDisplay}`,
   memoHint: 'Sig det, når du ringer.',
-  noPickup: (uger) => `Vi har ingen hentetider de næste ${uger} uger. Ring ${business.phoneDisplay}, så finder vi en løsning.`,
+  // Før bestillingen: hvad der sker bagefter (samme ord som efter tryk).
+  reply: sm
+    ? 'Palmy svarer med, hvor lang tid der går. Svar ja eller nej.'
+    : 'Vi siger, hvor lang tid der går, når du ringer.',
+  // Sent på aftenen, tæt på lukketid (ingen klokkeslætsløfte).
+  late: `Det er tæt på lukketid. Ring ${business.phoneDisplay} og hør, om vi når en bestilling i aften. Du kan også bestille til næste åbne dag.`,
   preorderMicro: 'Vi tager imod forudbestilling fra kl.\u00a015 fredag og lørdag.',
   // Vises over knappen, når en sms ikke bliver læst lige nu (flaget smsHeleUgen er false).
   notReadYet: (hvornaar) => `Vi læser sms'er ${hvornaar} fra kl.\u00a015. Du får først svar da.`,
@@ -628,6 +634,10 @@ export const faq = {
     {
       question: 'Leverer I?',
       answer: `Nej. Du bestiller på ${via} og henter selv hos os på ${street}.`,
+    },
+    {
+      question: 'Kan jeg vælge, hvornår jeg henter?',
+      answer: 'Du vælger dagen, når du bestiller. Klokkeslættet aftaler vi bagefter: Palmy svarer med, hvor lang tid der går, og du svarer ja eller nej.',
     },
     {
       question: 'Kan jeg bestille online?',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { afhentningsdage, foersteHentedag, HORISONT_DAGE, smsLaesesNu } from '../aabning'
+import { afhentningsdage, erSentIAften, foersteHentedag, smsLaesesNu } from '../aabning'
 import { ark, bestilling, business, sms } from '../content'
 import { formatKr } from '../data/menu'
 import { erHovedretTil95, tilkoeb, ugensPakke, valgfrieRetter } from '../data/pakker'
@@ -7,7 +7,7 @@ import { BestilContext } from '../hooks/useBestil'
 import { arkSammenligning, flisLinje } from '../prissprog'
 import { laesMiljoe, smsHref } from '../sms'
 
-// Bestil-arket: en lille dialog, hvor gæsten vælger, skriver navn og hentetid,
+// Bestil-arket: en lille dialog, hvor gæsten vælger, skriver navn og hentedag,
 // og så åbner sin egen sms-app med teksten udfyldt. Ingen server, intet
 // gemmes (hverken i localStorage, sessionStorage, cookies eller målinger, og
 // "efter tryk"-tilstanden holdes kun i hukommelsen); teksten sendes kun via
@@ -16,8 +16,9 @@ import { laesMiljoe, smsHref } from '../sms'
 // Sms-linket er en genvej, ikke den eneste vej (design/SMS-ROBUSTHED.md):
 // bestillingens tekst kan altid ses og kopieres, nummeret og "Ring" er ét tryk
 // væk, og efter tryk siger arket, at bestillingen først er modtaget, når
-// Palmy svarer. Uden sms (bestilling.smsModtages false) eller uden hentetider
-// er arket en huskeseddel med "Ring og bestil" som hovedknap.
+// Palmy svarer med, hvor lang tid der går. Der vælges ingen hentetid. Uden sms
+// (bestilling.smsModtages false) er arket en huskeseddel med "Ring og bestil"
+// som hovedknap.
 //
 // Native <dialog> med showModal(): fokus fanges, Esc lukker, og fokus går
 // tilbage til det, der åbnede arket. Indholdet monteres først ved åbning, så
@@ -82,13 +83,13 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
   const [oensker, setOensker] = useState('')
   const [navn, setNavn] = useState('')
   const [dagNr, setDagNr] = useState(0)
-  const [tid, setTid] = useState('')
   const [visFejl, setVisFejl] = useState(false)
 
-  // Opkald i stedet for sms: nummeret kan ikke modtage sms, eller der er ingen hentetider.
-  const ingenHentetider = dage.length === 0
-  const ringTilstand = !bestilling.smsModtages || ingenHentetider
-  const huskeseddel = !bestilling.smsModtages
+  // Opkald i stedet for sms, hvis nummeret ikke kan modtage sms.
+  const ringTilstand = !bestilling.smsModtages
+  const huskeseddel = ringTilstand
+  // Tæt på lukketid: sig, at man kan ringe og høre, om det når i aften.
+  const sent = useMemo(() => erSentIAften(nu), [nu])
   // Computer: ingen sms-app at åbne; teksten vises, og gæsten sender fra sin telefon.
   const computer = miljoe.computer && !ringTilstand
 
@@ -99,7 +100,6 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
   const [kopi, setKopi] = useState('ingen') // 'ingen' | 'ok' | 'fejl'
 
   const navnRef = useRef(null)
-  const tidRef = useRef(null)
   const friRef = useRef(null)
   const tekstRef = useRef(null)
   const titelRef = useRef(null)
@@ -110,7 +110,6 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
   const forsteFase = useRef(true)
 
   const dag = dage[dagNr] ?? dage[0]
-  const gyldigTid = dag?.tider.includes(tid) ? tid : ''
   const antalRetter = pakke ? valgfrieRetter(pakke) * antal : 0
   const retterListe = Array.from({ length: antalRetter }, (_, i) => (retter[i] ?? '').trim())
   const udfyldteRetter = retterListe.filter(Boolean)
@@ -119,7 +118,7 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
   const mangler = antalRetter - udfyldteRetter.length
   const laeses = useMemo(() => smsLaesesNu(nu, bestilling.smsHeleUgen), [nu])
   const ekstra = tilkoeb.filter((t) => valgte.includes(t.id))
-  const hentes = dag && gyldigTid ? `${dag.label} kl. ${gyldigTid}` : ''
+  const hentes = dag?.label ?? ''
 
   const body = sms.arkBody({
     pakke,
@@ -134,7 +133,6 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
   const href = smsHref(body, miljoe.platform)
 
   const navnMangler = navn.trim() === ''
-  const tidMangler = gyldigTid === ''
   const friMangler = !pakke && fri.trim() === ''
   const total = pakke ? pakke.pris * antal + ekstra.reduce((s, t) => s + t.pris, 0) : null
   const linje = pakke ? flisLinje(pakke) : null
@@ -183,12 +181,12 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
     titelRef.current?.focus()
   }, [fase])
 
-  // Mangler navn, hentetid eller bestilling: vis fejlene og stop. Opkald kræver intet.
+  // Mangler navn eller bestilling: vis fejlene og stop. Opkald kræver intet.
   const afvis = () => {
-    if (ringTilstand || (!navnMangler && !tidMangler && !friMangler)) return false
+    if (ringTilstand || (!navnMangler && !friMangler)) return false
     setVisFejl(true)
     // Fokus til første felt, der mangler (efter fejlteksten er vist).
-    const felt = friMangler ? friRef.current : navnMangler ? navnRef.current : tidRef.current
+    const felt = friMangler ? friRef.current : navnRef.current
     requestAnimationFrame(() => felt?.focus())
     return true
   }
@@ -321,6 +319,11 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
             {ark.close}
           </button>
         </div>
+        {sent && (
+          <p className="ark-warn ark-sent" role="status">
+            {ark.late}
+          </p>
+        )}
         {pakke && (
           <p className="ark-sub tabular-nums">
             {pakke.nr} · {linje.tekst} {linje.fremhaev}
@@ -502,45 +505,15 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
 
         <fieldset className="ark-field">
           <legend className="ark-lbl">{ark.pickup}</legend>
-          {ingenHentetider ? (
-            <p className="ark-warn" role="status">
-              {ark.noPickup(HORISONT_DAGE / 7)}
-            </p>
-          ) : (
-            <>
-              <div className="ark-seg">
-                {dage.map((d, i) => (
-                  <label key={d.dato}>
-                    <input type="radio" name="ark-dag" className="sr-only" checked={i === dagNr} onChange={() => setDagNr(i)} />
-                    <span>{d.label}</span>
-                  </label>
-                ))}
-              </div>
-              <label htmlFor="ark-tid" className="sr-only">
-                {ark.time}
-              </label>
-              <select
-                ref={tidRef}
-                id="ark-tid"
-                className="ark-inp ark-tid"
-                value={gyldigTid}
-                onChange={(e) => setTid(e.target.value)}
-                aria-invalid={visFejl && tidMangler ? 'true' : undefined}
-                aria-describedby={visFejl && tidMangler ? 'ark-tid-fejl' : undefined}
-              >
-                <option value="">{ark.timePlaceholder}</option>
-                {dag?.tider.map((t) => (
-                  <option key={t} value={t}>
-                    {`kl. ${t}`}
-                  </option>
-                ))}
-              </select>
-              {visFejl && tidMangler && (
-                <p id="ark-tid-fejl" className="ark-err" role="alert">
-                  {ark.timeError}
-                </p>
-              )}
-            </>
+          {dage.length > 0 && (
+            <div className="ark-seg">
+              {dage.map((d, i) => (
+                <label key={d.dato}>
+                  <input type="radio" name="ark-dag" className="sr-only" checked={i === dagNr} onChange={() => setDagNr(i)} />
+                  <span>{d.label}</span>
+                </label>
+              ))}
+            </div>
           )}
           <p className="ark-micro">{ark.pickupNote}</p>
         </fieldset>
@@ -554,6 +527,7 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
       </div>
 
       <div className="ark-foot">
+        <p className="ark-reply">{ark.reply}</p>
         {pakke && <p className="ark-sammenlign tabular-nums">{arkSammenligning(pakke, antal)}</p>}
         {total != null && (
           <p className="ark-total">

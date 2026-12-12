@@ -171,7 +171,7 @@ const SITE_SUFFIX = ` · ${business.name}`
 const ROUTES = {
   '/': {
     title: `${business.name} · Vietnamesisk takeaway i ${business.city}`,
-    description: `Vietnamesisk takeaway i ${business.city}. Pakker til hele aftensmaden fra ${laveste()} kr. Bestil ${bestilPaa}, og hent selv fredag eller lørdag kl. ${hours.time.replaceAll('\u00a0', ' ')}. Kun afhentning.`,
+    description: `Vietnamesisk takeaway i ${business.city}. Pakker til hele aftensmaden fra ${laveste()} kr. Bestil ${bestilPaa}, og hent selv fredag eller lørdag. Kun afhentning.`,
     // Delingen i en gruppe: kort, med pris og afhentning.
     og: {
       title: `Palmy · Weekendens pakker til afhentning i ${business.city}`,
