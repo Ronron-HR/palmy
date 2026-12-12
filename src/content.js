@@ -123,15 +123,15 @@ export const nav = [
 // Knappen åbner gæstens egen sms-app med nummeret og en skabelon, der beder
 // om det, køkkenet skal bruge: navn, bestilling, hentedag og hentetid. Intet
 // sendes eller gemmes af hjemmesiden.
-// ⚠️ Sms-bestilling hele ugen er IKKE bekræftet af ejerne endnu (dec. 2026).
-// Flaget nedenfor er derfor false: siden lover kun forudbestilling fra kl.
-// 15 samme dag. Sæt det til true, når ejerne har sagt ja til sms hele ugen.
+// `smsHeleUgen`: læser ejerne sms'er før kl. 15 på åbningsdagen? Ja (Ron
+// 12.12.2026, "de kan godt læse før"). Sat til false lover siden kun
+// forudbestilling fra kl. 15 samme dag.
 //
 // `smsModtages`: kan 81 75 42 99 modtage sms? Ja (Ron 12.12.2026, "det kan den
 // godt"). Sat til false falder alt tilbage til "Ring og bestil", og bestil-arket
 // bliver en huskeseddel til opkaldet (ingen tekst om sms, alle knapper er tel:).
 export const bestilling = {
-  smsHeleUgen: false,
+  smsHeleUgen: true,
   smsModtages: true,
 }
 
