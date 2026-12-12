@@ -35,12 +35,40 @@ const kl = (hhmm) => (hhmm.endsWith(':00') ? String(Number(hhmm.slice(0, 2))) : 
 const plusDage = (dato, n) => new Date(Date.parse(`${dato}T00:00:00Z`) + n * DAG_MS).toISOString().slice(0, 10)
 
 const erAabenDag = (dato, ugedag) => hours.openDays.includes(ugedag) && !hours.closedDates.includes(dato)
+const dagMaaned = (dato) => {
+  const [, m, d] = dato.split('-')
+  return `${Number(d)}/${Number(m)}`
+}
+
+/**
+ * Næste åbne dag EFTER i dag (højst tre uger frem). Lukkedage (hours.closedDates)
+ * springes over; `sprunget` er sandt, hvis en almindelig åbningsdag blev sprunget
+ * over, så teksten må nævne datoen.
+ * → { i, dato, ugedag, sprunget } eller null
+ */
+function naesteAabneDag(dato, ugedag) {
+  let sprunget = false
+  for (let i = 1; i <= 21; i++) {
+    const d = plusDage(dato, i)
+    const dag = (ugedag + i) % 7
+    if (erAabenDag(d, dag)) return { i, dato: d, ugedag: dag, sprunget }
+    if (hours.openDays.includes(dag)) sprunget = true
+  }
+  return null
+}
+
+/** "i morgen", "fredag" eller "fredag 1/1" (når en lukkedag er sprunget over). */
+const hvornaar = (dag) => {
+  if (dag.sprunget) return `${UGEDAGE[dag.ugedag]} ${dagMaaned(dag.dato)}`
+  return dag.i === 1 ? 'i morgen' : UGEDAGE[dag.ugedag]
+}
 
 /**
  * { aaben, tekst } for et tidspunkt:
  *   åben dag før kl. 16      → "Åbner i dag kl. 16."
  *   åben dag kl. 16 til 20.30 → "Åbent nu til kl. 20.30."
  *   ellers                    → "Åbner fredag kl. 16." (næste åbne dag)
+ *   lukkedag, der ellers var en åbningsdag → "Lukket i dag. Åbner ..."
  */
 export function naesteAabning(date) {
   const { dato, ugedag, minutter: nu } = danskTid(date)
@@ -48,17 +76,16 @@ export function naesteAabning(date) {
     if (nu < minutter(hours.openTime)) return { aaben: false, tekst: `Åbner i dag kl. ${kl(hours.openTime)}.` }
     if (nu < minutter(hours.closeTime)) return { aaben: true, tekst: `Åbent nu til kl. ${kl(hours.closeTime)}.` }
   }
-  // Højst to uger frem: nok til at springe en lukket weekend over.
-  for (let i = 1; i <= 14; i++) {
-    const naeste = plusDage(dato, i)
-    const dag = (ugedag + i) % 7
-    if (erAabenDag(naeste, dag)) {
-      const hvornaar = i === 1 ? 'i morgen' : UGEDAGE[dag]
-      return { aaben: false, tekst: `Åbner ${hvornaar} kl. ${kl(hours.openTime)}.` }
-    }
+  const lukketIDag = hours.openDays.includes(ugedag) && hours.closedDates.includes(dato)
+  const naeste = naesteAabneDag(dato, ugedag)
+  if (!naeste) return { aaben: false, tekst: hours.openFallback }
+  return {
+    aaben: false,
+    tekst: `${lukketIDag ? 'Lukket i dag. ' : ''}Åbner ${hvornaar(naeste)} kl. ${kl(hours.openTime)}.`,
   }
-  return { aaben: false, tekst: hours.openFallback }
 }
+
+// ── Hentetider ───────────────────────────────────────────────
 
 // Forberedelsestid før første mulige hentetid i dag (minutter). ANTAGET;
 // ret, når ejerne har svaret.
@@ -70,27 +97,51 @@ const klokkeslaet = (min) => `${Math.floor(min / 60)}.${String(min % 60).padStar
 
 /**
  * De næste åbne dage, gæsten kan hente på, med mulige klokkeslæt i kvarterer
- * fra åbning til lukketid. I dag tæller kun, hvis der er en tid mindst
- * FORBEREDELSE_MIN minutter frem. Lukkedage (hours.closedDates) springes over.
+ * fra åbning til sidste hentetid (hours.lastPickup, ANTAGET). I dag tæller kun,
+ * hvis der er en tid mindst FORBEREDELSE_MIN minutter frem. Lukkedage
+ * (hours.closedDates) springes over.
  * → [{ dato, label: "Fredag 18/12", tider: ["16.00", "16.15", …] }]
  */
 export function afhentningsdage(date, antal = 2) {
   const { dato, ugedag, minutter: nu } = danskTid(date)
   const aaben = minutter(hours.openTime)
-  const lukket = minutter(hours.closeTime)
+  const sidste = minutter(hours.lastPickup)
   const dage = []
-  for (let i = 0; i <= 14 && dage.length < antal; i++) {
+  for (let i = 0; i <= 21 && dage.length < antal; i++) {
     const d = plusDage(dato, i)
     const dag = (ugedag + i) % 7
     if (!erAabenDag(d, dag)) continue
     let fra = aaben
     if (i === 0) fra = Math.max(aaben, Math.ceil((nu + FORBEREDELSE_MIN) / TRIN_MIN) * TRIN_MIN)
     const tider = []
-    for (let t = fra; t <= lukket; t += TRIN_MIN) tider.push(klokkeslaet(t))
+    for (let t = fra; t <= sidste; t += TRIN_MIN) tider.push(klokkeslaet(t))
     if (tider.length === 0) continue
-    const [, m, dd] = d.split('-')
     const navn = UGEDAGE[dag]
-    dage.push({ dato: d, label: `${navn[0].toUpperCase()}${navn.slice(1)} ${Number(dd)}/${Number(m)}`, tider })
+    dage.push({ dato: d, label: `${navn[0].toUpperCase()}${navn.slice(1)} ${dagMaaned(d)}`, tider })
   }
   return dage
+}
+
+/** Er der en hentetid tilbage i dag (dansk tid)? */
+export const harHentetidIDag = (date) => afhentningsdage(date, 1)[0]?.dato === danskTid(date).dato
+
+/** Datoen (dansk) for den første dag, gæsten kan hente på: bruges til ugens pakke. */
+export const foersteHentedag = (date) => afhentningsdage(date, 1)[0]?.dato ?? danskTid(date).dato
+
+/**
+ * Bliver en sms læst NU? Kun åbne dage fra forudbestillingens start til lukketid
+ * (hours.preorderStart til hours.closeTime), medmindre flaget `smsHeleUgen`
+ * er sat (content.js `bestilling`). Ellers siger `hvornaar` hvornår: "i dag",
+ * "i morgen" eller ugedag (og dato, hvis en lukkedag er sprunget over).
+ * → { nu: true } eller { nu: false, hvornaar: "fredag" }
+ */
+export function smsLaesesNu(date, smsHeleUgen) {
+  if (smsHeleUgen) return { nu: true }
+  const { dato, ugedag, minutter: nuMin } = danskTid(date)
+  if (erAabenDag(dato, ugedag)) {
+    if (nuMin >= minutter(hours.preorderStart) && nuMin < minutter(hours.closeTime)) return { nu: true }
+    if (nuMin < minutter(hours.preorderStart)) return { nu: false, hvornaar: 'i dag' }
+  }
+  const naeste = naesteAabneDag(dato, ugedag)
+  return { nu: false, hvornaar: naeste ? hvornaar(naeste) : hours.daysLong }
 }

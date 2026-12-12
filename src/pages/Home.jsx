@@ -26,7 +26,7 @@ function Home() {
           {home.packagesHeading}
         </h2>
         <ul className="vaeg">
-          {forsideVaeg(ugens).map((pakke, i) => (
+          {forsideVaeg.map((pakke, i) => (
             <li key={pakke.nr}>
               <PakkeFlise pakke={pakke} ugens={pakke.nr === ugens.nr} indeks={i} />
             </li>
@@ -46,7 +46,7 @@ function Home() {
 
       <section aria-labelledby="koekken-titel" className="section kitchen">
         <figure className="kitchen-media">
-          <LoopVideo id="wokRejer" className="kitchen-video" />
+          <LoopVideo id="wokRejer" className="kitchen-video" noscriptPoster />
         </figure>
         <div>
           <h2 id="koekken-titel" className="sr-only">

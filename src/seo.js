@@ -111,7 +111,7 @@ export function restaurantSchema({ fullMenu = false } = {}) {
     '@type': ['Restaurant', 'LocalBusiness'],
     '@id': RESTAURANT_ID,
     name: business.name,
-    description: `${business.name} er en familiedrevet ${business.kind} i ${business.city}. Åbent ${hours.daysLong} kl. ${hours.time}.`,
+    description: `${business.name} er en familiedrevet ${business.kind} i ${business.city}. Åbent ${hours.daysLong} kl. ${hours.time.replaceAll('\u00a0', ' ')}.`,
     url: abs('/'),
     telephone: business.phone,
     servesCuisine: 'Vietnamesisk',
@@ -209,7 +209,7 @@ const ROUTES = {
   // Spørgsmålene står som tekst på siden → FAQPage-schema her (ikke forsiden).
   '/find-os': {
     title: `Find os${SITE_SUFFIX} i ${business.city}`,
-    description: `${business.address}. Åbent ${hours.line.toLowerCase()}. Ring og bestil på ${business.phoneDisplay}.`,
+    description: `${business.address}. Åbent ${hours.line.toLowerCase().replaceAll('\u00a0', ' ')}. Ring og bestil på ${business.phoneDisplay}.`,
     robots: 'index, follow',
     jsonLd: () => [restaurantSchema(), faqSchema()],
     sitemap: { priority: '0.8', changefreq: 'yearly' },

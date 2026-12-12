@@ -1,4 +1,4 @@
-import { naesteAabning } from '../aabning'
+import { harHentetidIDag, naesteAabning } from '../aabning'
 import { google, hours, reviewText, sms, top } from '../content'
 import { useNu } from '../hooks/useNu'
 import SmsLink from './SmsLink'
@@ -10,6 +10,8 @@ import SmsLink from './SmsLink'
 function Hero() {
   const nu = useNu()
   const status = nu ? naesteAabning(nu) : { aaben: false, tekst: hours.openFallback }
+  // Åbent, men ingen hentetid tilbage i aften: ikke "Bestil til afhentning".
+  const opfordring = !status.aaben ? top.preorder : nu && !harHentetidIDag(nu) ? top.lateNow : top.orderNow
 
   return (
     <section aria-labelledby="hero-titel" className="topband">
@@ -23,7 +25,7 @@ function Hero() {
         </p>
         <p className="status" aria-live="polite">
           <span className="status-dot" aria-hidden="true" />
-          {status.tekst} {status.aaben ? top.orderNow : top.preorder}
+          {status.tekst} {opfordring}
         </p>
       </div>
       <div className="topband-actions">
