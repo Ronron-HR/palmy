@@ -20,7 +20,7 @@ node scripts/process-favicon.mjs # favicon-PNG'er ud fra public/favicon.svg
 
 ## Sider
 
-`/` forside · `/menu` hele menukortet · `/historien` · `/billeder` · `/anmeldelser` · `/find-os` · `/privatliv` · `/menu/print` og `/bestilling` (interne, noindex) · 404.
+`/` forside · `/pakker` faste pakker · `/menu` hele menukortet · `/historien` · `/billeder` · `/anmeldelser` · `/find-os` · `/privatliv` · `/menu/print` og `/bestilling` (interne, noindex) · 404.
 Ruter, titler, beskrivelser og schema.org bor i `src/seo.js`; routeren i `src/App.jsx`. Gamle links: `/kontakt` sendes til `/find-os` (`public/_redirects`), og `/#kontakt` lander på footeren.
 
 ## Hvor ændrer jeg hvad?
@@ -28,6 +28,7 @@ Ruter, titler, beskrivelser og schema.org bor i `src/seo.js`; routeren i `src/Ap
 | Hvad | Hvor |
 |---|---|
 | Telefon, adresse, åbningstider og al tekst | `src/content.js` (eneste kilde, ingen tekst i komponenterne) |
+| Pakker (P1, P2 ...), pakkepriser og ugens pakke | `src/data/pakker.ts`. Priserne er forslag, til ejerne har godkendt dem. Enkeltprisen regnes efter mod menukortet ved build |
 | Retter, priser, numre | `src/data/menu.ts`. Numrene følger det trykte kort og må aldrig omnummereres |
 | Billeder og videoer, også rækkefølgen på /billeder | `src/media.js` + filer i `public/images` og `public/videos` |
 | Farver, skrifter, størrelser, afstande, bevægelse | `src/styles/tokens.css` (Tailwind `@theme`). Ingen andre værdier |

@@ -36,6 +36,12 @@ export const hours = {
   daysLong: 'fredag og lørdag',
   // openDays: 0=søndag … 5=fredag, 6=lørdag.
   openDays: [5, 6],
+  // Datoer, hvor der er lukket, selv om det er fredag eller lørdag
+  // ("2026-12-25"). Forsidens "Åbner fredag kl. 16" springer dem over.
+  // Tom i dag: om der er lukket i julen, er ikke oplyst af ejerne.
+  closedDates: [],
+  // Vises før siden kender dagens dato (prerenderet HTML uden JavaScript).
+  openFallback: `Åbent fredag og lørdag fra kl. ${Number(openTime.slice(0, 2))}.`,
   preorderStart, // '15:00'
   openTime, // '16:00'
   closeTime, // '20:30'
@@ -70,6 +76,8 @@ export const google = {
   rating: '5,0',
   count: 4,
   // Palmys anmeldelsesside på Google Maps - her kan gæster ogsaa skrive en ny.
+  // Hvornår tal og tekster sidst er tjekket hos Google (vises ved scoren).
+  checked: '8. november 2026',
   url: 'https://www.google.com/maps/place/Palmy+Spisested/@56.2449015,10.2683485,501m/data=!3m1!1e3!4m8!3m7!1s0x464c3d5feadc1379:0xb7763ebbb79775e6!8m2!3d56.2449015!4d10.2683485!9m1!1b1!16s%2Fg%2F11zf898ly_',
   heading: 'Det siger gæsterne',
   reviews: [
@@ -94,14 +102,37 @@ export const frame = {
 
 // Hovednavigation (TEKST.md). Mobilmenuen viser alle seks; desktop-linjen
 // viser ikke "Forside" (prototypen: ordmærket/logoet er vejen hjem).
+// Dec. 2026: Pakker er ny; Billeder og Anmeldelser står i bundbjælken.
 export const nav = [
   { label: 'Forside', href: '/', desktop: false },
+  { label: 'Pakker', href: '/pakker', main: true },
   { label: 'Menu', href: '/menu', main: true },
   { label: 'Om Palmy', href: '/historien', main: true },
-  { label: 'Billeder', href: '/billeder' },
-  { label: 'Anmeldelser', href: '/anmeldelser' },
   { label: 'Find os', href: '/find-os', main: true },
 ]
+
+// ── Sms-bestilling ───────────────────────────────────────────
+// Knappen åbner gæstens egen sms-app med nummeret og en skabelon, der beder
+// om det, køkkenet skal bruge: navn, bestilling, hentedag og hentetid. Intet
+// sendes eller gemmes af hjemmesiden.
+// ⚠️ Sms-bestilling hele ugen er IKKE bekræftet af ejerne endnu (dec. 2026).
+const smsLinjer = (bestilling) => ['Hej Palmy.', 'Navn: ', ...bestilling, 'Hentes (dag og kl.): '].join('\n')
+
+export const sms = {
+  cta: 'Sms din bestilling',
+  ctaShort: 'Sms bestilling',
+  rowCta: (nr) => `Sms pakke ${nr}`,
+  // Uden pakke: gæsten skriver selv retternes numre.
+  body: smsLinjer(['Bestilling (nr. og antal): ']),
+  // Med pakke: "Bestilling: Pakke P1 Palmy for to x 1" og det, gæsten selv
+  // skal vælge i pakken (fx "Hovedretter nr.: ").
+  pakkeBody: (pakke) =>
+    smsLinjer([`Bestilling: Pakke ${pakke.nr} ${pakke.navn} x 1`, ...(pakke.valg ? [`${pakke.valg}: `] : [])]),
+  // "sms:NUMMER?&body=" er den form, både iPhone og Android forstår
+  // (iPhone læser "&body=", Android "?body="). Teksten URL-kodes, så æ, ø, å
+  // og linjeskift kommer rigtigt frem.
+  href: (body) => `sms:${business.phoneHref}?&body=${encodeURIComponent(body)}`,
+}
 
 // Faste UI-ord (TEKST.md "Fælles").
 export const ui = {
@@ -111,7 +142,6 @@ export const ui = {
   navLabel: 'Hovedmenu',
   skipLink: 'Spring til indhold',
   logoAlt: business.name,
-  ringBar: `Ring og bestil · ${business.phoneDisplay}`,
   instagram: 'Instagram',
   facebook: 'Facebook',
 }
@@ -123,22 +153,44 @@ export const home = {
   familyLink: 'Historien',
   allReviews: 'Alle anmeldelser',
   allPhotos: 'Alle billeder',
-  selectedHeading: 'Menu',
-  selectedLabel: 'Udvalgte retter',
-  // Retterne på forsiden (numre fra data/menu.ts).
-  selected: ['2', '3', '6', '12'],
   fullMenu: 'Se hele menukortet',
+  packagesHeading: 'Pakker',
+  packagesLabel: 'Ét nummer, hele aftensmaden',
+  allPackages: 'Se alle pakker',
+  kitchenHeading: 'Køkkenet',
+  reviewsHeading: 'Gæsterne siger',
+}
+
+// Forsidens første skærm: ugens pakke og næste åbningstid.
+export const top = {
+  h1: 'Vietnamesisk takeaway i Hjortshøj',
+  weekLabel: 'Ugens pakke',
+  single: (kr) => `Enkeltvis ${kr} kr.`,
+  preorder: 'Forudbestil nu.',
+  orderNow: 'Bestil til afhentning.',
+}
+
+// Siden /pakker.
+export const pakkerText = {
+  heading: 'Pakker',
+  label: 'Faste pakker til afhentning',
+  lead: 'Bestil pakkens nummer på sms eller telefon, og hent hos Palmy fredag eller lørdag.',
+  weekMark: 'Ugens pakke',
+  choose: 'Valgfri hovedret: vælg blandt de hovedretter, der koster 95 kr. på menukortet.',
+  chooseLink: 'Se hovedretterne',
+  menuNote: 'Bestil pakkens nummer. Enkeltretterne står nedenfor.',
 }
 
 // Ring-rækken nederst på siderne (designet "Ring og bestil · nummer").
 export const ringRow = {
   lead: 'Ring og bestil',
-  text: 'Bestil efter rettens nummer. Aftal tid og hent hos Palmy.',
+  text: 'Sig eller skriv dit navn, numrene du vil have, og hvornår du henter. Hent hos Palmy.',
 }
 
 // Anmeldelser (KOMPONENTER.md §7). Teksterne står i `google.reviews`.
 export const reviewText = {
   summary: (g) => `${g.rating} på Google · ${g.count} anmeldelser`,
+  checked: (g) => `Tjekket hos Google ${g.checked}`,
   source: 'Google',
   replyPrefix: 'Svar fra Palmy:',
 }
@@ -169,16 +221,21 @@ export const shared = {
   rollHeading: 'Maden, som den ser ud hos os',
 }
 
+// "Sådan bestiller du" (forside og /pakker). Samme tre ting som sms-skabelonen
+// beder om: navn, bestilling og hentetid. Gælder også, når man ringer.
 export const steps = {
-  eyebrow: 'Kun telefonisk bestilling',
   heading: 'Sådan bestiller du',
   items: [
-    'Vælg retter fra menukortet.',
-    `Ring på ${business.phoneDisplay} og bestil efter rettens nummer.`,
-    'Aftal et tidspunkt for afhentning.',
-    'Hent maden hos Palmy.',
+    {
+      title: 'Sms eller ring',
+      text: `Skriv til ${business.phoneDisplay}: dit navn, pakkens eller retternes numre og antal, og hvilken dag og tid du henter. Ringer du, spørger vi om det samme.`,
+    },
+    { title: 'Få svar', text: 'Vi svarer og bekræfter din bestilling og hentetiden.' },
+    {
+      title: 'Hent hos Palmy',
+      text: `${street}, ${city}. Afhentning fredag og lørdag fra kl. ${dk(openTime)} til ${dk(closeTime)}.`,
+    },
   ],
-  note: 'Der kan være travlt omkring aftensmadstid. Ring gerne fra kl. 15.00 og bestil til afhentning senere. Afhentning fra kl. 16.00 til lukketid kl. 20.30.',
 }
 
 // Skiltet "Bestil på forhånd" øverst på forsiden (TEKST.md "Forside").
@@ -276,7 +333,7 @@ export const privatliv = {
       paragraphs: [
         { text: 'Hjemmesiden har ingen kontaktformular, ingen brugerkonto og ingen onlinebetaling, så du giver ikke selv oplysninger til os gennem siden.' },
         { text: 'Hjemmesiden drives via Cloudflare. Som ved alle besøg på en hjemmeside modtager serveren de tekniske oplysninger, din browser altid sender, fx IP-adresse og browsertype.' },
-        { text: 'Hjemmesidens egen kode indeholder ingen værktøjer til måling af besøg eller klik. Når du trykker på en knap for at ringe op, åbner din telefon blot opkaldet.' },
+        { text: 'Hjemmesidens egen kode indeholder ingen værktøjer til måling af besøg eller klik. Når du trykker på en knap for at ringe op eller sende en sms, åbner din telefon blot opkaldet eller din egen sms-app. Hjemmesiden ser ikke, hvad du skriver.' },
       ],
     },
     {
@@ -297,7 +354,7 @@ export const privatliv = {
     {
       title: 'Bestilling',
       paragraphs: [
-        { text: 'Bestilling og forudbestilling sker over telefon. Vi gemmer ikke dine oplysninger digitalt gennem hjemmesiden – din bestilling håndteres direkte af os i restauranten.' },
+        { text: 'Bestilling og forudbestilling sker over telefon eller sms. Vi gemmer ikke dine oplysninger digitalt gennem hjemmesiden. Din bestilling håndteres direkte af os i restauranten.' },
       ],
     },
     {
@@ -344,7 +401,7 @@ export const faq = {
   items: [
     {
       question: 'Kan jeg bestille online?',
-      answer: 'Nej – al bestilling foregår over telefonen. Det går hurtigst, hvis du bestiller efter nummeret på menukortet.',
+      answer: 'Nej. Du bestiller på sms eller telefon. Det går hurtigst, hvis du bestiller efter nummeret på menukortet.',
     },
     {
       question: 'Hvilken slags mad laver I?',
