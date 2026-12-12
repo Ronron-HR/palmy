@@ -12,7 +12,7 @@ function RingRow() {
       </a>
       <div className="ring-row-text">
         <p>{ringRow.text}</p>
-        <SmsLink className="btn-fill press mt-4 no-underline">{sms.cta}</SmsLink>
+        <SmsLink kunSms className="btn-fill press mt-4 no-underline">{sms.cta}</SmsLink>
       </div>
     </div>
   )

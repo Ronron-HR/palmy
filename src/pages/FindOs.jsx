@@ -61,7 +61,9 @@ function FindOs() {
             <br />
             <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
           </a>
-          <SmsLink className="btn-fill press no-underline">{sms.cta}</SmsLink>
+          <SmsLink kunSms className="btn-fill press no-underline">
+            {sms.cta}
+          </SmsLink>
         </div>
       </section>
 

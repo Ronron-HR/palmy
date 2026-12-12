@@ -1,4 +1,4 @@
-import { business, sms, steps } from '../content'
+import { bestilling, business, sms, steps } from '../content'
 import SmsLink from './SmsLink'
 
 // "Sådan bestiller du": tre trin, derefter sms'en vist linje for linje, og
@@ -22,14 +22,21 @@ function Saadan({ id = 'saadan-titel', actions = true }) {
         </ol>
       </div>
       <div>
-        <p className="sms-preview">
-          <small>{steps.previewLabel}</small>
-          {steps.preview.join('\n')}
-        </p>
+        {bestilling.smsModtages && (
+          <p className="sms-preview">
+            <small>{steps.previewLabel}</small>
+            {steps.preview.join('\n')}
+          </p>
+        )}
         {actions && (
           <div className="how-actions">
-            <SmsLink className="btn-fill btn-xl press no-underline">{sms.cta}</SmsLink>
-            <a href={`tel:${business.phoneHref}`} className="btn-line btn-xl press no-underline">
+            <SmsLink kunSms className="btn-fill btn-xl press no-underline">
+              {sms.cta}
+            </SmsLink>
+            <a
+              href={`tel:${business.phoneHref}`}
+              className={`${bestilling.smsModtages ? 'btn-line' : 'btn-fill'} btn-xl press no-underline`}
+            >
               {steps.call} <span aria-hidden="true">·</span>{' '}
               <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
             </a>

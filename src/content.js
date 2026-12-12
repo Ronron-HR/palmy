@@ -159,10 +159,12 @@ const pakkeLinjer = (pakke, antal = 1, valg = '') => [
   ...(pakke.valg ? [`${pakke.valg}: ${valg}`] : []),
 ]
 
+const sm = bestilling.smsModtages
+
 export const sms = {
-  cta: 'Sms din bestilling',
-  ctaShort: 'Sms bestilling',
-  rowCta: (nr) => `Sms pakke ${nr}`,
+  cta: sm ? 'Sms din bestilling' : 'Ring og bestil',
+  ctaShort: sm ? 'Sms bestilling' : 'Ring og bestil',
+  rowCta: (nr) => (sm ? `Sms pakke ${nr}` : `Bestil pakke ${nr}`),
   // Uden pakke: gæsten skriver selv retternes numre.
   body: smsLinjer(['Bestilling (nr. og antal): ']),
   // Med pakke: "Bestilling: Pakke P1 Palmy for to x 1" og det, gæsten selv
@@ -172,10 +174,13 @@ export const sms = {
   arkBody: ({ pakke, antal, valg, fri, navn, oensker, ekstra, hentes }) =>
     smsLinjer(pakke ? pakkeLinjer(pakke, antal, valg) : [`Bestilling (nr. og antal): ${fri}`], { navn, oensker, ekstra, hentes }),
   opremsning,
-  // "sms:NUMMER?&body=" er den form, både iPhone og Android forstår
-  // (iPhone læser "&body=", Android "?body="). Teksten URL-kodes, så æ, ø, å
-  // og linjeskift kommer rigtigt frem.
+  // Uden JavaScript (prerenderet side): "sms:NUMMER?&body=", den form der
+  // rapporteres at virke begge steder. Med JavaScript vælger sms.js formatet
+  // pr. platform (iPhone "&body=", Android "?body="). Teksten URL-kodes, så æ, ø,
+  // å og linjeskift kommer rigtigt frem.
   href: (body) => `sms:${business.phoneHref}?&body=${encodeURIComponent(body)}`,
+  // Uden sms: alle knapper er opkald.
+  telHref: `tel:${business.phoneHref}`,
 }
 
 // Faste UI-ord (TEKST.md "Fælles").
@@ -196,7 +201,7 @@ export const home = {
   allReviews: 'Alle anmeldelser',
   allPhotos: 'Alle billeder',
   fullMenu: 'Se hele menukortet',
-  footerPhoneNote: 'sms eller ring',
+  footerPhoneNote: via === 'telefon' ? 'ring' : 'sms eller ring',
   footerPreorder: `Forudbestil fra kl. ${dk(preorderStart)}`,
   packagesHeading: 'Pakker',
   packagesLabel: 'Ét nummer, hele aftensmaden',
@@ -281,7 +286,7 @@ export const afhent = {
 // Noget ekstra i posen? (forsiden)
 export const ekstra = {
   heading: 'Noget ekstra i posen?',
-  sub: 'Sæt det på i samme sms.',
+  sub: sm ? 'Sæt det på i samme sms.' : 'Sig det, når du ringer.',
   onlyWithMain: 'Kun med en hovedret.',
 }
 
@@ -344,16 +349,26 @@ export const shared = {
 export const steps = {
   heading: 'Sådan bestiller du',
   items: [
-    {
-      title: 'Vælg en pakke og tryk Bestil',
-      text: 'Skriv dit navn og hvornår du henter. Din sms-app åbner med det hele udfyldt.',
-    },
-    {
-      title: 'Få svar',
-      text: bestilling.smsHeleUgen
-        ? 'Vi svarer og bekræfter din bestilling og hentetiden.'
-        : `Vi læser sms'er fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Så svarer vi og bekræfter din bestilling og hentetiden.`,
-    },
+    sm
+      ? {
+          title: 'Vælg en pakke og tryk Bestil',
+          text: 'Skriv dit navn og hvornår du henter. Din sms-app åbner med det hele udfyldt.',
+        }
+      : {
+          title: 'Vælg en pakke og ring',
+          text: 'Tryk Bestil og skriv navn og hentetid, så har du en huskeseddel at læse op, når du ringer.',
+        },
+    sm
+      ? {
+          title: 'Få svar',
+          text: bestilling.smsHeleUgen
+            ? 'Vi svarer og bekræfter din bestilling og hentetiden.'
+            : `Vi læser sms'er fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Så svarer vi og bekræfter din bestilling og hentetiden.`,
+        }
+      : {
+          title: 'Få bekræftelse',
+          text: `Ring fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Vi bekræfter din bestilling og hentetiden.`,
+        },
     {
       title: 'Hent selv hos Palmy',
       text: `${street}, ${postalCode} ${city}. Fredag og lørdag kl.\u00a0${dk(openTime)} til ${dk(closeTime)}. Vi har ingen levering.`,
@@ -400,7 +415,40 @@ export const ark = {
   timeError: 'Vælg en hentetid.',
   total: 'I alt',
   submit: 'Åbn sms med bestillingen',
-  micro: 'Din egen sms-app åbner med teksten udfyldt. Du sender den selv, og vi svarer med en bekræftelse. Siden gemmer intet af det, du skriver.',
+  submitDesktop: 'Send fra din telefon',
+  micro: sm
+    ? 'Din egen sms-app åbner med teksten udfyldt. Du sender den selv, og vi svarer med en bekræftelse. Siden gemmer intet af det, du skriver.'
+    : 'Teksten er en huskeseddel til opkaldet. Siden gemmer intet af det, du skriver.',
+  allergy: 'Spørg om allergener, når du bestiller.',
+  // Genvej, når arket åbnes uden pakke (fra bundbjælken).
+  weekShortcut: 'Ugens pakke',
+  choose: 'Vælg',
+  count2: 'Antal',
+  less: 'Færre',
+  more: 'Flere',
+  // Bestillingens tekst: altid synlig og kan kopieres.
+  viewOrder: 'Se din bestilling',
+  to: `Til: ${business.phoneDisplay}`,
+  copy: 'Kopiér bestilling',
+  copied: 'Kopieret',
+  copyFail: 'Tryk og hold på teksten for at kopiere',
+  desktopLead: `Skriv en sms til ${business.phoneDisplay} med teksten herunder, eller ring.`,
+  desktopOpenApp: 'Åbn i sms-app på computeren',
+  inApp: `Åbner sms-appen ikke herfra, så tryk Kopiér bestilling og indsæt den i en besked til ${business.phoneDisplay}.`,
+  // Efter tryk: næste skridt (siden kan ikke vide, om sms'en blev sendt).
+  sentTitle: "Send sms'en i din sms-app",
+  sentBody: 'Bestillingen er først modtaget, når Palmy svarer dig.',
+  backTitle: "Sendte du sms'en?",
+  backBody: "Du får svar fra Palmy på sms. Svaret er din bekræftelse.",
+  help: `Åbnede din sms-app ikke, eller var teksten tom? Kopiér bestillingen og send den til ${business.phoneDisplay}, eller ring.`,
+  desktopSentTitle: "Send sms'en fra din telefon",
+  edit: 'Ret bestillingen',
+  callInstead: `Hellere ringe? ${business.phoneDisplay}`,
+  // Huskeseddel (smsModtages false) og ingen hentetider.
+  memoTitle: 'Din huskeseddel til opkaldet',
+  memoCall: `Ring og bestil · ${business.phoneDisplay}`,
+  memoHint: 'Sig det, når du ringer.',
+  noPickup: (uger) => `Vi har ingen hentetider de næste ${uger} uger. Ring ${business.phoneDisplay}, så finder vi en løsning.`,
   preorderMicro: 'Vi tager imod forudbestilling fra kl.\u00a015 fredag og lørdag.',
   // Vises over knappen, når en sms ikke bliver læst lige nu (flaget smsHeleUgen er false).
   notReadYet: (hvornaar) => `Vi læser sms'er ${hvornaar} fra kl.\u00a015. Du får først svar da.`,
@@ -489,7 +537,11 @@ export const privatliv = {
       paragraphs: [
         { text: 'Hjemmesiden har ingen kontaktformular, ingen brugerkonto og ingen onlinebetaling, så du giver ikke selv oplysninger til os gennem siden.' },
         { text: 'Hjemmesiden drives via Cloudflare. Som ved alle besøg på en hjemmeside modtager serveren de tekniske oplysninger, din browser altid sender, fx IP-adresse og browsertype.' },
-        { text: 'Hjemmesidens egen kode indeholder ingen værktøjer til måling af besøg eller klik. Når du trykker på en knap for at ringe op eller sende en sms, åbner din telefon blot opkaldet eller din egen sms-app. Hjemmesiden ser ikke, hvad du skriver.' },
+        {
+          text: sm
+            ? 'Hjemmesidens egen kode indeholder ingen værktøjer til måling af besøg eller klik. Når du trykker på en knap for at ringe op eller sende en sms, åbner din telefon blot opkaldet eller din egen sms-app. Hjemmesiden ser ikke, hvad du skriver.'
+            : 'Hjemmesidens egen kode indeholder ingen værktøjer til måling af besøg eller klik. Når du trykker på en knap for at ringe op, åbner din telefon blot opkaldet. Hjemmesiden ser ikke, hvad du skriver.',
+        },
       ],
     },
     {
@@ -510,8 +562,12 @@ export const privatliv = {
     {
       title: 'Bestilling',
       paragraphs: [
-        { text: 'Bestilling og forudbestilling sker over telefon eller sms. Vi gemmer ikke dine oplysninger digitalt gennem hjemmesiden. Din bestilling håndteres direkte af os i restauranten.' },
-        { text: 'Bestil-arket på hjemmesiden gemmer intet. Det åbner blot din egen sms-app med teksten udfyldt.' },
+        { text: `Bestilling og forudbestilling sker over ${via}. Vi gemmer ikke dine oplysninger digitalt gennem hjemmesiden. Din bestilling håndteres direkte af os i restauranten.` },
+        {
+          text: sm
+            ? 'Bestil-arket på hjemmesiden gemmer intet. Det åbner blot din egen sms-app med teksten udfyldt. Teksten og dit navn kan kopieres til din udklipsholder, hvis du selv trykker på Kopiér bestilling; hjemmesiden gemmer dem ikke.'
+            : 'Bestil-arket på hjemmesiden gemmer intet. Det er kun en huskeseddel på din skærm til opkaldet.',
+        },
       ],
     },
     {

@@ -94,6 +94,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   font-size: 16px;
   font-weight: var(--weight-bold);
   color: var(--color-paper);
@@ -1119,7 +1120,7 @@ html[data-menu-intro] .cat {
 
 .site-footer {
   margin-top: var(--space-16);
-  padding: 14px 0 calc(var(--ringbar-height) + var(--space-10));
+  padding: 14px 0 calc(var(--ringbar-total) + var(--space-10));
   background: var(--color-green-dark);
   color: var(--color-mint);
   font-size: 13px;
@@ -2092,4 +2093,169 @@ input:focus-visible + .ark-box {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-min);
+}
+
+/* ── Bestil-arket: tekst, kopiér, antal og næste skridt ─────── */
+
+:root {
+  --ringbar-total: calc(var(--ringbar-height) + env(safe-area-inset-bottom, 0px));
+}
+.ring-bar {
+  height: var(--ringbar-total);
+}
+.ring-bar > a {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.ark-uge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-green);
+  background: var(--color-mint);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+.ark-uge-lbl {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-muted);
+}
+.ark-antal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.ark-antal .ark-lbl {
+  margin: 0;
+}
+.ark-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-green);
+}
+.ark-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  color: var(--color-green);
+  cursor: pointer;
+}
+.ark-step svg {
+  width: 14px;
+  height: 14px;
+}
+.ark-step:disabled {
+  opacity: 1;
+  color: var(--color-muted);
+  cursor: default;
+}
+.ark-antal-tal {
+  min-width: 40px;
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  text-align: center;
+}
+.ark-raekke {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.ark-raekke > button {
+  min-height: 48px;
+  padding-inline: var(--space-3);
+  justify-content: center;
+  font-size: 14px;
+}
+.ark-chev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.ark-chev[data-op] {
+  transform: rotate(180deg);
+}
+.ark-tekstboks {
+  margin-top: var(--space-3);
+}
+.ark-til {
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+}
+.ark-tekst {
+  max-height: 26dvh;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border-left: 3px solid var(--color-green);
+  background: var(--color-mint);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.ark-tekst-stor {
+  max-height: none;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.ark-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ark-foot > .ark-ring {
+  display: flex;
+  width: 100%;
+}
+.ark-lead {
+  margin-top: var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.ark-lead-lille {
+  margin-top: 0;
+  margin-bottom: var(--space-2);
+}
+.ark-hjaelp-frem {
+  margin-top: var(--space-4);
+  font-size: 15px;
+}
+.ark-foot-to {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.ark-foot-to > button {
+  min-height: 52px;
+  justify-content: center;
+}
+@media (height <= 640px) {
+  .ark-sammenlign {
+    margin-bottom: var(--space-1);
+  }
+  .ark-tekst {
+    max-height: 18dvh;
+  }
+}
+
+.ark-raekke-en {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ark-raekke-en .ark-ring {
+  justify-self: center;
 }

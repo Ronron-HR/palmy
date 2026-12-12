@@ -6,6 +6,8 @@ import { hours } from './content'
 
 const UGEDAGE = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag']
 const DAG_MS = 24 * 60 * 60 * 1000
+/** Hvor langt frem siden leder efter åbne dage (tre uger). */
+export const HORISONT_DAGE = 21
 
 const format = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Copenhagen',
@@ -48,7 +50,7 @@ const dagMaaned = (dato) => {
  */
 function naesteAabneDag(dato, ugedag) {
   let sprunget = false
-  for (let i = 1; i <= 21; i++) {
+  for (let i = 1; i <= HORISONT_DAGE; i++) {
     const d = plusDage(dato, i)
     const dag = (ugedag + i) % 7
     if (erAabenDag(d, dag)) return { i, dato: d, ugedag: dag, sprunget }
@@ -107,7 +109,7 @@ export function afhentningsdage(date, antal = 2) {
   const aaben = minutter(hours.openTime)
   const sidste = minutter(hours.lastPickup)
   const dage = []
-  for (let i = 0; i <= 21 && dage.length < antal; i++) {
+  for (let i = 0; i <= HORISONT_DAGE && dage.length < antal; i++) {
     const d = plusDage(dato, i)
     const dag = (ugedag + i) % 7
     if (!erAabenDag(d, dag)) continue

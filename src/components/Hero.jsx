@@ -41,7 +41,9 @@ function Hero() {
           {reviewText.summary(google)}
           <small>{reviewText.checked(google)}</small>
         </p>
-        <SmsLink className="btn-fill press no-underline">{sms.cta}</SmsLink>
+        <SmsLink kunSms className="btn-fill press no-underline">
+          {sms.cta}
+        </SmsLink>
       </div>
     </section>
   )
