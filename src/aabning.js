@@ -59,3 +59,38 @@ export function naesteAabning(date) {
   }
   return { aaben: false, tekst: hours.openFallback }
 }
+
+// Forberedelsestid før første mulige hentetid i dag (minutter). ANTAGET;
+// ret, når ejerne har svaret.
+export const FORBEREDELSE_MIN = 30
+const TRIN_MIN = 15
+
+// 1020 → "17.00"
+const klokkeslaet = (min) => `${Math.floor(min / 60)}.${String(min % 60).padStart(2, '0')}`
+
+/**
+ * De næste åbne dage, gæsten kan hente på, med mulige klokkeslæt i kvarterer
+ * fra åbning til lukketid. I dag tæller kun, hvis der er en tid mindst
+ * FORBEREDELSE_MIN minutter frem. Lukkedage (hours.closedDates) springes over.
+ * → [{ dato, label: "Fredag 18/12", tider: ["16.00", "16.15", …] }]
+ */
+export function afhentningsdage(date, antal = 2) {
+  const { dato, ugedag, minutter: nu } = danskTid(date)
+  const aaben = minutter(hours.openTime)
+  const lukket = minutter(hours.closeTime)
+  const dage = []
+  for (let i = 0; i <= 14 && dage.length < antal; i++) {
+    const d = plusDage(dato, i)
+    const dag = (ugedag + i) % 7
+    if (!erAabenDag(d, dag)) continue
+    let fra = aaben
+    if (i === 0) fra = Math.max(aaben, Math.ceil((nu + FORBEREDELSE_MIN) / TRIN_MIN) * TRIN_MIN)
+    const tider = []
+    for (let t = fra; t <= lukket; t += TRIN_MIN) tider.push(klokkeslaet(t))
+    if (tider.length === 0) continue
+    const [, m, dd] = d.split('-')
+    const navn = UGEDAGE[dag]
+    dage.push({ dato: d, label: `${navn[0].toUpperCase()}${navn.slice(1)} ${Number(dd)}/${Number(m)}`, tider })
+  }
+  return dage
+}

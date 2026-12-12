@@ -202,4 +202,13 @@
   --frame-max: 1320px;
   --text-page-h1: clamp(44px, 6.5vw, 84px);
   --text-section: clamp(36px, 5vw, 60px);
+
+  /* Pakkevæggen (ombygning 2, DESIGN-SPEC afsnit 7) */
+  --aspect-pack: 5 / 4;         /* pakkeflisens foto, mobil */
+  --aspect-pack-wide: 4 / 3;    /* fra 768 px */
+  --text-hook: clamp(32px, 4.4vw, 60px);
+  --text-pack-name: clamp(17px, 1.6vw, 22px);
+  --text-pack-items: 13.5px;    /* flisens indhold, mobil */
+  --pack-gap-x: 12px;           /* mellem to fliser; 24 px (--space-6) fra 768 px */
+  --crop-solo-scale: 1.7;       /* tæt beskæring af nudlerne til Solo-menu */
 }

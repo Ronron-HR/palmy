@@ -10,27 +10,27 @@ export const images = {
   // WebP; filnavnet er <navn>-<bredde>.webp.
   foraarsruller: {
     dir: 'food', handoff: '02-fem-smaa-foraarsruller', webpOnly: true,
-    sizes: [[480, 732], [800, 1219], [925, 1410]],
+    sizes: [[320, 488], [480, 732], [800, 1219], [925, 1410]],
     alt: 'Fem små forårsruller med sød chilisauce på blå-hvid tallerken',
   },
   nudler: {
     dir: 'food', handoff: '03-stegte-nudler-kylling', webpOnly: true,
-    sizes: [[480, 558], [800, 931], [1152, 1340]],
+    sizes: [[320, 372], [480, 558], [800, 931], [1152, 1340]],
     alt: 'Stegte nudler med kylling og grøntsager på blå-hvid tallerken',
   },
   and: {
     dir: 'food', handoff: '06-and-ris-sauce', webpOnly: true,
-    sizes: [[480, 555], [800, 924], [1082, 1250]],
+    sizes: [[320, 370], [480, 555], [800, 924], [1082, 1250]],
     alt: 'Stegt and med ris og kinesisk sød sauce på blå-hvid tallerken',
   },
   koekkenWok: {
     dir: 'food', handoff: 'koekken-wok-rejer', webpOnly: true,
-    sizes: [[480, 600], [800, 1000], [1200, 1500]],
+    sizes: [[320, 400], [480, 600], [800, 1000], [1200, 1500]],
     alt: 'Wok med rød karry over gasblus i Palmys køkken',
   },
   koekkenKarry: {
     dir: 'food', handoff: 'koekken-karry', webpOnly: true,
-    sizes: [[480, 600], [800, 1000], [1080, 1350]],
+    sizes: [[320, 400], [480, 600], [800, 1000], [1080, 1350]],
     alt: 'Karry med kokosmælk og forårsløg simrer over gasblus',
   },
   karry: {
