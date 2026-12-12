@@ -1,5 +1,6 @@
 import { anmeldelser, google, hero, home, reviewsWithText, reviewText, vaeg } from '../content'
 import { pakker, forsideVaeg } from '../data/pakker'
+import { forklaring } from '../prissprog'
 import { useUgensPakke } from '../hooks/useUgensPakke'
 import Anmeldelse from '../components/Anmeldelse'
 import EkstraIPosen from '../components/EkstraIPosen'
@@ -36,7 +37,7 @@ function Home() {
           <Link to="/pakker" className="vaeg-alle no-underline">
             {vaeg.allPackages(pakker.length)} <Pil />
           </Link>
-          <p>{vaeg.note}</p>
+          <p>{forklaring()}</p>
         </div>
       </section>
 

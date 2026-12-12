@@ -1464,8 +1464,8 @@ html[data-menu-intro] .cat {
   color: var(--color-muted);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   overflow: hidden;
 }
 .flise-liste {
@@ -1476,6 +1476,18 @@ html[data-menu-intro] .cat {
 }
 .flise-liste > li + li {
   margin-top: 2px;
+}
+.flise-med {
+  font-weight: var(--weight-semibold);
+  color: var(--color-green);
+}
+.flise-note,
+.flise-sammenlign {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-muted);
 }
 .flise-fod {
   display: flex;
@@ -1940,6 +1952,12 @@ input:focus-visible + .ark-box {
 }
 .ark-tid {
   margin-top: var(--space-2);
+}
+.ark-sammenlign {
+  margin-bottom: var(--space-2);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-muted);
 }
 .ark-total {
   display: flex;

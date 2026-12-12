@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { afhentningsdage, smsLaesesNu } from '../aabning'
 import { ark, bestilling, business, sms } from '../content'
 import { formatKr } from '../data/menu'
-import { erHovedretTil95, spar, tilkoeb, valgfrieRetter } from '../data/pakker'
+import { erHovedretTil95, tilkoeb, valgfrieRetter } from '../data/pakker'
+import { arkSammenligning, flisLinje } from '../prissprog'
 import { BestilContext } from '../hooks/useBestil'
 
 // Bestil-arket: en lille dialog, hvor gæsten vælger, skriver navn og hentetid,
@@ -103,7 +104,7 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
       </div>
       {pakke && (
         <p className="ark-sub tabular-nums">
-          {pakke.nr} · {ark.saving(pakke.pris, spar(pakke), pakke.enkeltpris)}
+          {pakke.nr} · {flisLinje(pakke).tekst} {flisLinje(pakke).fremhaev}
         </p>
       )}
 
@@ -305,6 +306,9 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
       </div>
 
       <div className="ark-foot">
+        {pakke && (
+          <p className="ark-sammenlign tabular-nums">{arkSammenligning(pakke, antal)}</p>
+        )}
         {total != null && (
           <p className="ark-total">
             <b>{ark.total}</b>

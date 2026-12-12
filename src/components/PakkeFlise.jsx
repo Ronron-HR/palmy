@@ -1,19 +1,21 @@
-import { menuText, vaeg } from '../content'
+import { menuText, pris, vaeg } from '../content'
 import { formatKr } from '../data/menu'
-import { SPAR_MIN, spar } from '../data/pakker'
+import { flisLinje, flisMaerke, flisNote } from '../prissprog'
 import Picture from './Picture'
 import Pil from './Pil'
 import SmsLink from './SmsLink'
 
-// Én pakke som flise: foto, "Spar X kr.", hvem den er til, navn, indhold,
-// pris og "Bestil". Hele fliser er ét link: uden JavaScript åbner det sms med
-// pakkens skabelon, med JavaScript åbner det bestil-arket (SmsLink).
-// "Spar" regnes her som enkeltpris minus pakkepris; ingen førpris.
-// `detalje` (/pakker): hele indholdet og billedtekst i stedet for kort tekst.
+// Én pakke som flise: foto, hvem den er til, navn, linje om hvad man får med
+// og hvad det koster (prissprog.js), pris og "Bestil". Hele fliser er ét link:
+// uden JavaScript åbner det sms med pakkens skabelon, med JavaScript åbner det
+// bestil-arket (SmsLink). Ingen førpris.
+// `detalje` (/pakker): hele indholdet, billedtekst og enkeltpris/pakkepris.
 // `indeks`: 0 = høj prioritet (LCP), 1 til 3 = straks (i første skærm), ellers lazy.
 function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau = 2 }) {
   const Heading = `h${niveau}`
-  const besparelse = spar(pakke)
+  const maerke = flisMaerke(pakke)
+  const linje = flisLinje(pakke)
+  const note = flisNote(pakke)
 
   return (
     <SmsLink pakke={pakke} className="flise press no-underline">
@@ -32,7 +34,7 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
         />
         {pakke.fotoKoekken && <span className="flise-koekken">{vaeg.kitchenPhoto}</span>}
         {ugens && <span className="flise-uge">{vaeg.week}</span>}
-        {besparelse >= SPAR_MIN && <span className="flise-spar tabular-nums">{vaeg.save(besparelse)}</span>}
+        {maerke && <span className="flise-spar tabular-nums">{maerke}</span>}
       </span>
       {detalje && <span className="flise-foto-tekst">{pakke.fotoTekst}</span>}
       <span className="flise-til">{pakke.til}</span>
@@ -47,7 +49,15 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
           ))}
         </ul>
       ) : (
-        <span className="flise-indhold">{pakke.kort}</span>
+        <span className="flise-indhold">
+          {linje.tekst}
+          {linje.fremhaev && (
+            <>
+              {' '}
+              <b className="flise-med tabular-nums">{linje.fremhaev}</b>
+            </>
+          )}
+        </span>
       )}
       <span className="flise-fod">
         <span className="flise-pris tabular-nums">{formatKr(pakke.pris)}</span>
@@ -59,6 +69,12 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
           <Pil />
         </span>
       </span>
+      {note && <span className="flise-note tabular-nums">{note}</span>}
+      {detalje && (
+        <span className="flise-sammenlign tabular-nums">
+          {pris.enkeltvis(pakke.enkeltpris)}. {pris.pakkepris(pakke.pris)}.
+        </span>
+      )}
     </SmsLink>
   )
 }

@@ -205,7 +205,6 @@ export const top = {
   hook: 'Weekendens pakker.',
   hookSub: 'Ét nummer, hele aftensmaden.',
   weekLabel: 'Ugens pakke',
-  single: (kr) => `Enkeltvis ${kr} kr.`,
   // Efter åbningstiden: hvad gæsten kan gøre nu. Afhænger af flaget
   // bestilling.smsHeleUgen (ejernes ja er ikke givet endnu).
   preorder: bestilling.smsHeleUgen ? 'Forudbestil på sms nu.' : `Forudbestil fra kl.\u00a0${Number(preorderStart.slice(0, 2))} samme\u00a0dag.`,
@@ -214,14 +213,49 @@ export const top = {
   lateNow: 'Ring og hør, om du kan nå at hente i aften.',
 }
 
+// ── Prissprog: hvordan fordelen ved en pakke siges ────────────
+// ÉT sted at skifte. Logikken står i prissprog.js; tallene regnes dér fra
+// data/pakker.ts og menukortet, aldrig herfra. Valg (se design/SPAR-ANALYSE.md):
+//   'medFor'    "2 hovedretter. Forårsruller og 2 sodavand med for 59 kr."  (valgt)
+//   'billigere' lille tekst under prisen: "26 kr. billigere end enkeltvis" (kun forskel over 25 kr.)
+//   'perPerson' "ca. 125 kr. pr. person"
+//   'spar'      det gamle mærke "Spar 26 kr." på fotoet
+// Ingen af dem bruger gennemstreget pris, "før" eller procenter.
+export const PRIS_SPROG = 'medFor'
+
+export const pris = {
+  // Hårde mellemrum, så "med for 59 kr." aldrig deles over to linjer.
+  medFor: (kr) => `med\u00a0for\u00a0${kr}\u00a0kr.`,
+  // Over "I alt" i bestil-arket, og i alle sprog undtagen 'spar'.
+  billigere: (kr, enkelt) => `${kr} kr. billigere end de samme retter enkeltvis (${enkelt} kr.)`,
+  billigereKort: (kr) => `${kr} kr. billigere end enkeltvis`,
+  billigereMin: 25,
+  enkeltvis: (kr) => `Enkeltvis ${kr} kr.`,
+  pakkepris: (kr) => `Pakkepris ${kr} kr.`,
+  forklaringMedFor: '"Med for" er pakkeprisen minus retterne alene efter menukortet.',
+}
+// De øvrige sprog står for sig, så de ikke følger med i den byggede side, før
+// PRIS_SPROG skifter til dem.
+export const prisPerPerson = {
+  linje: (kr) => `ca. ${kr} kr. pr. person`,
+  en: 'Hele måltidet til én',
+  forklaring: 'Prisen pr. person er pakkeprisen delt med antal personer.',
+}
+export const prisBilligere = {
+  forklaring: '"Billigere" er forskellen til menukortets priser for det samme.',
+}
+export const prisSpar = {
+  maerke: (kr) => `Spar ${kr} kr.`,
+  ark: (pakkepris, kr, enkelt) => `${pakkepris} kr. · spar ${kr} kr. i forhold til enkeltvis ${enkelt} kr.`,
+  forklaring: '"Spar" er forskellen til menukortets priser for det samme.',
+}
+
 // Pakkevæggen på forsiden og /pakker.
 export const vaeg = {
-  save: (kr) => `Spar ${kr} kr.`,
   week: 'UGENS PAKKE',
   kitchenPhoto: 'FRA KØKKENET',
   order: 'Bestil',
   allPackages: (n) => `Se alle ${n} pakker`,
-  note: '"Spar" er forskellen til menukortets priser for det samme. Billederne viser en af retterne i pakken; fliser mærket "Fra køkkenet" viser stemning fra køkkenet. "Hovedret" er en af dem til 95 kr. på kortet.',
   hint: 'Pakkens indhold',
 }
 
@@ -242,7 +276,6 @@ export const pakkerText = {
   choose: 'Valgfri hovedret: vælg blandt de hovedretter, der koster 95 kr. på menukortet.',
   chooseLink: 'Se hovedretterne',
   menuNote: 'Bestil pakkens nummer. Enkeltretterne står nedenfor.',
-  menuSave: (kr) => `Spar ${kr} kr.`,
 }
 
 // Ring-rækken nederst på siderne (designet "Ring og bestil · nummer").
@@ -350,7 +383,6 @@ export const ark = {
   // Vises over knappen, når en sms ikke bliver læst lige nu (flaget smsHeleUgen er false).
   notReadYet: (hvornaar) => `Vi læser sms'er ${hvornaar} fra kl.\u00a015. Du får først svar da.`,
   ring: 'Hellere ringe?',
-  saving: (pris, kr, enkelt) => `${pris} kr. · spar ${kr} kr. i forhold til enkeltvis ${enkelt} kr.`,
 }
 
 // Skiltet "Bestil på forhånd" øverst på forsiden (TEKST.md "Forside").

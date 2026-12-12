@@ -16,6 +16,9 @@ export type PakkeDel = {
   tekst: string // vises på siden, fx "2 valgfri hovedretter til 95 kr."
   stk: number // stykpris fra menukortet (DKK)
   valgfri?: boolean // gæsten vælger selv retten (en af hovedretterne til 95 kr.)
+  // Hører til "retterne alene": det, gæsten alligevel ville købe. Resten er det,
+  // pakken tager med. "Med for" = pakkepris minus basis (se medFor).
+  basis?: boolean
 }
 
 export type PakkeGruppeId = 'en-og-to' | 'familie'
@@ -34,8 +37,11 @@ export type Pakke = {
   // billedet viser én ret, der indgår i pakken. `fotoTekst` siger hvilken.
   foto: string
   fotoTekst: string
-  // Flisens korte indhold (vises på forsiden); /pakker viser hele `indhold`.
-  kort: string
+  // Antal personer pakken er til (pris pr. person, alternativ prissprog).
+  personer: number
+  // Flisens linje: `hoved` er retterne alene (basis), `med` er det, pakken tager
+  // med for `medFor` kr. Tallet regnes i koden (medFor); teksten skrives her.
+  linje: { hoved: string; med: string }
   // object-position for fotoet i flisen (beskæring pr. pakke).
   fotoPos: string
   // Tæt beskæring (skala fra tokens.css --crop-solo-scale).
@@ -109,7 +115,7 @@ export const pakker: Pakke[] = [
     gruppe: 'en-og-to',
     indhold: [
       { antal: 1, tekst: 'Nr. 2 fem små forårsruller', stk: SMAA_RULLER },
-      { antal: 2, tekst: '2 valgfri hovedretter til 95 kr.', stk: HOVEDRET, valgfri: true },
+      { antal: 2, tekst: '2 valgfri hovedretter til 95 kr.', stk: HOVEDRET, valgfri: true, basis: true },
       { antal: 2, tekst: '2 sodavand', stk: SODAVAND },
     ],
     enkeltpris: 275,
@@ -117,7 +123,8 @@ export const pakker: Pakke[] = [
     valg: 'Hovedretter nr.',
     foto: 'nudler',
     fotoTekst: 'Nr. 3, stegte nudler med kylling. En af de hovedretter, du kan vælge i pakken.',
-    kort: '5 små forårsruller, 2 hovedretter, 2 sodavand',
+    personer: 2,
+    linje: { hoved: '2 hovedretter', med: 'Forårsruller og 2 sodavand' },
     fotoPos: '50% 45%',
   },
   {
@@ -126,7 +133,7 @@ export const pakker: Pakke[] = [
     til: 'Til én',
     gruppe: 'en-og-to',
     indhold: [
-      { antal: 1, tekst: '1 valgfri hovedret til 95 kr.', stk: HOVEDRET, valgfri: true },
+      { antal: 1, tekst: '1 valgfri hovedret til 95 kr.', stk: HOVEDRET, valgfri: true, basis: true },
       { antal: 1, tekst: 'Nr. 2 fem små forårsruller', stk: SMAA_RULLER },
       { antal: 1, tekst: '1 sodavand', stk: SODAVAND },
     ],
@@ -135,7 +142,8 @@ export const pakker: Pakke[] = [
     valg: 'Hovedret nr.',
     foto: 'nudler',
     fotoTekst: 'Nr. 3, stegte nudler med kylling, tæt på. En af de hovedretter, du kan vælge i pakken.',
-    kort: '1 hovedret, 5 små forårsruller, 1 sodavand',
+    personer: 1,
+    linje: { hoved: '1 hovedret', med: 'Forårsruller og sodavand' },
     fotoPos: '30% 30%',
     fotoZoom: true,
   },
@@ -145,9 +153,9 @@ export const pakker: Pakke[] = [
     til: '2 voksne og 2 børn',
     gruppe: 'familie',
     indhold: [
-      { antal: 2, tekst: '2 valgfri hovedretter til 95 kr.', stk: HOVEDRET, valgfri: true },
-      { antal: 1, tekst: 'Nr. 16 Crispy Burger', stk: retPris('16') },
-      { antal: 1, tekst: 'Nr. 17 Chicken Nuggets', stk: retPris('17') },
+      { antal: 2, tekst: '2 valgfri hovedretter til 95 kr.', stk: HOVEDRET, valgfri: true, basis: true },
+      { antal: 1, tekst: 'Nr. 16 Crispy Burger', stk: retPris('16'), basis: true },
+      { antal: 1, tekst: 'Nr. 17 Chicken Nuggets', stk: retPris('17'), basis: true },
       { antal: 1, tekst: 'Nr. 2 fem små forårsruller', stk: SMAA_RULLER },
     ],
     enkeltpris: 383,
@@ -155,7 +163,8 @@ export const pakker: Pakke[] = [
     valg: 'Hovedretter nr.',
     foto: 'foraarsruller',
     fotoTekst: 'Nr. 2, fem små forårsruller. De er med i pakken.',
-    kort: '2 hovedretter, burger, nuggets, 5 små forårsruller',
+    personer: 4,
+    linje: { hoved: '2 hovedretter, burger og nuggets', med: 'Forårsruller' },
     fotoPos: '50% 50%',
   },
   {
@@ -164,7 +173,7 @@ export const pakker: Pakke[] = [
     til: 'Til to',
     gruppe: 'en-og-to',
     indhold: [
-      { antal: 2, tekst: '2 x nr. 12 Vietnamesisk Bún Special', stk: retPris('12') },
+      { antal: 2, tekst: '2 x nr. 12 Vietnamesisk Bún Special', stk: retPris('12'), basis: true },
       { antal: 1, tekst: 'Nr. 2 fem små forårsruller', stk: SMAA_RULLER },
       { antal: 1, tekst: '1 pose rejechips', stk: REJECHIPS },
     ],
@@ -172,7 +181,8 @@ export const pakker: Pakke[] = [
     pris: 255,
     foto: 'foraarsruller',
     fotoTekst: 'Nr. 2, fem små forårsruller. De er med i pakken.',
-    kort: '2 x Bún Special, 5 små forårsruller, rejechips',
+    personer: 2,
+    linje: { hoved: '2 x Bún Special', med: 'Forårsruller og rejechips' },
     fotoPos: '50% 50%',
   },
   {
@@ -181,7 +191,7 @@ export const pakker: Pakke[] = [
     til: 'Til to',
     gruppe: 'en-og-to',
     indhold: [
-      { antal: 2, tekst: '2 x nr. 6 stegt and', stk: retPris('6') },
+      { antal: 2, tekst: '2 x nr. 6 stegt and', stk: retPris('6'), basis: true },
       { antal: 1, tekst: 'Nr. 1 luksus forårsruller, 3 stk.', stk: retPris('1', '3 stk.') },
     ],
     enkeltpris: 350,
@@ -189,7 +199,8 @@ export const pakker: Pakke[] = [
     valg: 'Ris eller nudler til anden',
     foto: 'and',
     fotoTekst: 'Nr. 6, stegt and med ris og kinesisk sød sauce. Pakken har to af dem.',
-    kort: '2 x stegt and, 3 luksus forårsruller',
+    personer: 2,
+    linje: { hoved: '2 x stegt and', med: '3 luksus forårsruller' },
     fotoPos: '55% 45%',
   },
   {
@@ -198,7 +209,7 @@ export const pakker: Pakke[] = [
     til: '4 voksne',
     gruppe: 'familie',
     indhold: [
-      { antal: 4, tekst: '4 valgfri hovedretter til 95 kr.', stk: HOVEDRET, valgfri: true },
+      { antal: 4, tekst: '4 valgfri hovedretter til 95 kr.', stk: HOVEDRET, valgfri: true, basis: true },
       { antal: 2, tekst: '2 x nr. 2 fem små forårsruller', stk: SMAA_RULLER },
       { antal: 1, tekst: '1 pose rejechips', stk: REJECHIPS },
     ],
@@ -207,7 +218,8 @@ export const pakker: Pakke[] = [
     valg: 'Hovedretter nr.',
     foto: 'nudler',
     fotoTekst: 'Nr. 3, stegte nudler med kylling. En af de hovedretter, du kan vælge i pakken.',
-    kort: '4 hovedretter, 10 små forårsruller, rejechips',
+    personer: 4,
+    linje: { hoved: '4 hovedretter', med: '10 forårsruller og rejechips' },
     fotoPos: '50% 45%',
   },
   {
@@ -216,8 +228,8 @@ export const pakker: Pakke[] = [
     til: 'Til to, der deler',
     gruppe: 'en-og-to',
     indhold: [
-      { antal: 1, tekst: 'Nr. 11 rød karry med kylling', stk: retPris('11', 'Kylling') },
-      { antal: 1, tekst: 'Nr. 21 grøn karry med kylling', stk: retPris('21', 'Kylling') },
+      { antal: 1, tekst: 'Nr. 11 rød karry med kylling', stk: retPris('11', 'Kylling'), basis: true },
+      { antal: 1, tekst: 'Nr. 21 grøn karry med kylling', stk: retPris('21', 'Kylling'), basis: true },
       { antal: 1, tekst: '1 ekstra ris', stk: EKSTRA_RIS },
       { antal: 1, tekst: '1 pose rejechips', stk: REJECHIPS },
     ],
@@ -227,7 +239,8 @@ export const pakker: Pakke[] = [
     foto: 'koekkenWok',
     fotoKoekken: true,
     fotoTekst: 'Fra køkkenet: en wok med grøntsager og kødstykker i orange sovs over gasblus. Billedet viser ikke selve pakkens retter.',
-    kort: 'Rød og grøn karry, ekstra ris, rejechips',
+    personer: 2,
+    linje: { hoved: 'Rød og grøn karry', med: 'Ekstra ris og rejechips' },
     fotoPos: '40% 35%',
   },
   {
@@ -236,8 +249,8 @@ export const pakker: Pakke[] = [
     til: 'Til to',
     gruppe: 'en-og-to',
     indhold: [
-      { antal: 1, tekst: 'Nr. 8 Tom Yum Goong', stk: retPris('8') },
-      { antal: 1, tekst: 'Nr. 10 rød karry med oksekød eller kylling', stk: retPris('10') },
+      { antal: 1, tekst: 'Nr. 8 Tom Yum Goong', stk: retPris('8'), basis: true },
+      { antal: 1, tekst: 'Nr. 10 rød karry med oksekød eller kylling', stk: retPris('10'), basis: true },
       { antal: 1, tekst: 'Nr. 2 fem små forårsruller', stk: SMAA_RULLER },
     ],
     enkeltpris: 235,
@@ -247,7 +260,8 @@ export const pakker: Pakke[] = [
     foto: 'koekkenKarry',
     fotoKoekken: true,
     fotoTekst: 'Fra køkkenet: en pande med lys, flødeagtig sovs, svampe og forårsløg over gasblus. Billedet viser ikke selve pakkens retter.',
-    kort: 'Tom Yum Goong, rød karry, 5 små forårsruller',
+    personer: 2,
+    linje: { hoved: 'Tom Yum Goong og rød karry', med: 'Forårsruller' },
     fotoPos: '50% 40%',
     staerk: true,
   },
@@ -281,10 +295,29 @@ export const pakkeGrupper: { id: PakkeGruppeId; titel: string }[] = [
 // kun et mærke (ellers ville fliserne bytte plads, når siden er hentet).
 const FORSIDE = ['P1', 'P3', 'P5', 'P7', 'P8', 'P2']
 
-/** "Spar" i hele kroner: enkeltpris minus pakkepris. Regnes altid, skrives aldrig. */
+// /pakker: rækkefølgen inden for hver gruppe. Valgt, så to fliser ved siden af
+// hinanden (to eller tre i bredden) eller oven på hinanden aldrig har samme foto
+// (assertPakker kontrollerer det).
+const SIDE_RAEKKEFOELGE = ['P1', 'P5', 'P4', 'P7', 'P8', 'P2', 'P3', 'P6']
+
+/** Forskellen til menukortets enkeltpriser i hele kroner: enkeltpris minus pakkepris. Regnes altid, skrives aldrig. */
 export const spar = (p: { enkeltpris: number; pris: number }): number => p.enkeltpris - p.pris
-/** Under dette beløb vises intet "Spar"-mærke (det virker smålige). */
+/** Under dette beløb vises ingen sammenligning på tilkøb (det virker smålige). */
 export const SPAR_MIN = 10
+
+/** Antal retter gæsten selv vælger pr. pakke. */
+export const valgfrieRetter = (p: Pakke): number => p.indhold.filter((d) => d.valgfri).reduce((s, d) => s + d.antal, 0)
+
+const sumDele = (dele: PakkeDel[]): number => dele.reduce((s, del) => s + del.antal * del.stk, 0)
+
+/** Menukortets pris for "retterne alene": det, gæsten alligevel ville købe. */
+export const basisPris = (p: Pakke): number => sumDele(p.indhold.filter((d) => d.basis))
+/** Menukortets pris for det, pakken tager med ud over retterne alene. */
+export const medPris = (p: Pakke): number => sumDele(p.indhold.filter((d) => !d.basis))
+/** "Med for": pakkepris minus retterne alene. Regnes altid, skrives aldrig. */
+export const medFor = (p: Pakke): number => p.pris - basisPris(p)
+/** Pris pr. person, rundet til hele kroner. */
+export const perPerson = (p: Pakke): number => Math.round(p.pris / p.personer)
 
 // ── Ugens pakke ──────────────────────────────────────────────
 // Én linje pr. uge: `fra` er ugens mandag (dato i Danmark), `pakke` er
@@ -326,6 +359,22 @@ function assertPakker(): void {
     if (p.pris >= p.enkeltpris) {
       throw new Error(`pakker.ts: ${p.nr} ${p.navn}: pakkeprisen (${p.pris}) skal være lavere end enkeltprisen (${p.enkeltpris}).`)
     }
+    // "Med for X kr." skal være sandt: positivt, og aldrig dyrere end at købe det samme enkeltvis.
+    const basis = p.indhold.filter((d) => d.basis)
+    if (basis.length === 0 || basis.length === p.indhold.length) {
+      throw new Error(`pakker.ts: ${p.nr} ${p.navn}: markér præcis de dele, der er "retterne alene" (basis), og lad resten stå.`)
+    }
+    if (medFor(p) <= 0) {
+      throw new Error(`pakker.ts: ${p.nr} ${p.navn}: "med for" (${medFor(p)} kr.) skal være over 0. Prisen er for lav i forhold til retterne alene.`)
+    }
+    if (medFor(p) >= medPris(p)) {
+      throw new Error(`pakker.ts: ${p.nr} ${p.navn}: "med for" (${medFor(p)} kr.) skal være billigere end menukortets pris for resten (${medPris(p)} kr.).`)
+    }
+    const valgfrie = valgfrieRetter(p)
+    if (valgfrie > 0 && !p.linje.hoved.startsWith(String(valgfrie))) {
+      throw new Error(`pakker.ts: ${p.nr} ${p.navn}: linjens hovedtekst "${p.linje.hoved}" skal begynde med antallet af valgfrie retter (${valgfrie}).`)
+    }
+    if (!Number.isInteger(p.personer) || p.personer < 1) throw new Error(`pakker.ts: ${p.nr}: personer skal være et helt tal over 0.`)
   }
   for (const t of tilkoeb) {
     if (!t.indhold) continue
@@ -337,6 +386,29 @@ function assertPakker(): void {
   }
   for (const nr of FORSIDE) {
     if (!numre.has(nr)) throw new Error(`pakker.ts: forsidens pakke ${nr} findes ikke.`)
+  }
+  // Ingen to fliser ved siden af eller oven på hinanden med samme foto.
+  const foto = (nr: string): string => pakker.find((x) => x.nr === nr)?.foto ?? ''
+  const tjekNaboer = (liste: string[], kolonner: number, hvor: string): void => {
+    liste.forEach((nr, i) => {
+      const hoejre = i % kolonner < kolonner - 1 ? liste[i + 1] : undefined
+      const under = liste[i + kolonner]
+      for (const nabo of [hoejre, under]) {
+        if (nabo && foto(nabo) === foto(nr)) {
+          throw new Error(`pakker.ts: ${hvor}: ${nr} og ${nabo} står ved siden af hinanden med samme foto (${foto(nr)}).`)
+        }
+      }
+    })
+  }
+  for (const kolonner of [2, 3]) {
+    tjekNaboer(FORSIDE, kolonner, `forsiden (${kolonner} kolonner)`)
+    for (const g of ['en-og-to', 'familie']) {
+      const liste = SIDE_RAEKKEFOELGE.filter((nr) => pakker.find((x) => x.nr === nr)?.gruppe === g)
+      tjekNaboer(liste, kolonner, `/pakker ${g} (${kolonner} kolonner)`)
+    }
+  }
+  if (SIDE_RAEKKEFOELGE.length !== pakker.length || SIDE_RAEKKEFOELGE.some((nr) => !numre.has(nr))) {
+    throw new Error('pakker.ts: SIDE_RAEKKEFOELGE skal indeholde hver pakke præcis én gang.')
   }
   ugensPakker.forEach((uge, i) => {
     if (!numre.has(uge.pakke)) throw new Error(`pakker.ts: ugens pakke ${uge.pakke} (${uge.fra}) findes ikke.`)
@@ -368,12 +440,13 @@ export const forsideVaeg: Pakke[] = FORSIDE.map(pakkeMedNr)
 /** Hovedretterne gæsten må vælge i pakkerne: dem til 95 kr. på menukortet. */
 export const erHovedretTil95 = (nr: string): boolean => hovedretterTil95.some((d) => d.number === nr)
 
-/** Antal retter gæsten selv vælger pr. pakke. */
-export const valgfrieRetter = (p: Pakke): number => p.indhold.filter((d) => d.valgfri).reduce((s, d) => s + d.antal, 0)
 
 export function pakkerIGruppe(id: PakkeGruppeId): Pakke[] {
-  return pakker.filter((p) => p.gruppe === id)
+  return SIDE_RAEKKEFOELGE.map(pakkeMedNr).filter((p) => p.gruppe === id)
 }
+
+/** Laveste pakkepris ("fra 145 kr."): regnes, skrives aldrig. */
+export const laveste = (): number => Math.min(...pakker.map((p) => p.pris))
 
 /** Vist før siden kender dagens dato (prerenderet HTML): listens første. */
 export const standardPakke: Pakke = pakkeMedNr(ugensPakker[0].pakke)

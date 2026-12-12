@@ -1,10 +1,11 @@
-import { ekstra, vaeg } from '../content'
+import { ekstra } from '../content'
 import { formatKr } from '../data/menu'
-import { SPAR_MIN, spar, tilkoeb } from '../data/pakker'
+import { tilkoeb } from '../data/pakker'
+import { tilkoebNote } from '../prissprog'
 
 // "Noget ekstra i posen?": en prisliste (tilkøb fra data/pakker.ts) på fuld
-// bredde papirflade. "Spar" regnes som enkeltpris minus pris, når tilkøbet er
-// en samling (Snackposen).
+// bredde papirflade. Forskellen til enkeltpriserne regnes, når tilkøbet er en
+// samling (Snackposen).
 function EkstraIPosen() {
   return (
     <section aria-labelledby="ekstra-titel" className="section bleed band-paper">
@@ -17,14 +18,14 @@ function EkstraIPosen() {
         </div>
         <ul className="rows">
           {tilkoeb.map((t) => {
-            const besparelse = t.enkeltpris != null ? spar({ enkeltpris: t.enkeltpris, pris: t.pris }) : 0
+            const forskel = t.enkeltpris != null ? tilkoebNote(t.enkeltpris, t.pris) : ''
             return (
               <li key={t.id}>
                 <b>{t.navn}</b>
                 <span className="rows-price tabular-nums">{formatKr(t.pris)}</span>
                 <span className="rows-text">
                   {t.tekst}
-                  {besparelse >= SPAR_MIN && ` ${vaeg.save(besparelse)}`}
+                  {forskel && ` ${forskel}`}
                   {t.kunMedHovedret && ` ${ekstra.onlyWithMain}`}
                 </span>
               </li>
