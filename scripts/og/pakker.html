@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="utf-8" />
+    <title>Delebillede: weekendens pakker</title>
+    <!-- Laves til public/images/palmy-og-pakker.jpg af scripts/make-og-pakker.mjs.
+         Kun Palmys egne fotos fra public/images/food, ingen gradient, ingen skygge. -->
+    <style>
+      @font-face {
+        font-family: 'Archivo Variable';
+        font-weight: 100 900;
+        src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Libre Caslon Text';
+        font-style: italic;
+        font-weight: 400;
+        src: url('../../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-italic.woff2') format('woff2');
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; background: #0f4a2b; }
+      .fotos { display: grid; grid-template-columns: repeat(3, 400px); width: 1200px; height: 630px; }
+      .fotos img { display: block; width: 400px; height: 630px; object-fit: cover; }
+      .bjaelke {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 150px;
+        padding: 0 48px;
+        background: #0f4a2b; /* --color-green */
+        color: #f4f8ef; /* --color-paper */
+        font-family: 'Archivo Variable', sans-serif;
+      }
+      .navn { font-size: 64px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; }
+      .tekst { text-align: right; }
+      .pris { font-size: 34px; font-weight: 700; line-height: 1.15; }
+      .afhent { margin-top: 6px; font-family: 'Libre Caslon Text', Georgia, serif; font-size: 26px; font-style: italic; line-height: 1.2; }
+    </style>
+  </head>
+  <body>
+    <div class="fotos">
+      <img src="../../public/images/food/03-stegte-nudler-kylling-1152.webp" alt="" style="object-position: 50% 45%" />
+      <img src="../../public/images/food/02-fem-smaa-foraarsruller-925.webp" alt="" style="object-position: 50% 50%" />
+      <img src="../../public/images/food/06-and-ris-sauce-1082.webp" alt="" style="object-position: 55% 45%" />
+    </div>
+    <div class="bjaelke">
+      <span class="navn">Palmy</span>
+      <div class="tekst">
+        <p class="pris">Weekendens pakker fra <span data-pris>145</span> kr.</p>
+        <p class="afhent">Kun afhentning · Hjortshøj</p>
+      </div>
+    </div>
+  </body>
+</html>

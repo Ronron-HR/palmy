@@ -22,6 +22,10 @@ function FindOs() {
 
         <dl className="info-table">
           <div>
+            <dt>{findOs.pickupLabel}</dt>
+            <dd>{findOs.pickupText}</dd>
+          </div>
+          <div>
             <dt>Adresse</dt>
             <dd>
               <a href={business.googleMapsUrl} target="_blank" rel="noopener">

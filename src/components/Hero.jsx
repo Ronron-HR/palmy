@@ -3,15 +3,15 @@ import { google, hours, reviewText, sms, top } from '../content'
 import { useNu } from '../hooks/useNu'
 import SmsLink from './SmsLink'
 
-// Forsidens topbånd: hvad (h1), krogen og næste åbningstid. Ingen knapper på
+// Forsidens topbånd: hvad (h1), krogen, næste åbningstid og at det kun er afhentning. Ingen knapper på
 // mobil (bundbjælken og fliserne er handlingerne); på computer står scoren og
 // sms-knappen til højre. Åbningstiden regnes i browseren (dansk tid); den
 // prerenderede HTML viser de faste tider.
 function Hero() {
   const nu = useNu()
   const status = nu ? naesteAabning(nu) : { aaben: false, tekst: hours.openFallback }
-  // Åbent, men ingen hentetid tilbage i aften: ikke "Bestil til afhentning".
-  const opfordring = !status.aaben ? top.preorder : nu && !harHentetidIDag(nu) ? top.lateNow : top.orderNow
+  // Åbent, men ingen hentetid tilbage i aften: sig, at man kan ringe.
+  const ringIAften = status.aaben && nu && !harHentetidIDag(nu)
 
   return (
     <section aria-labelledby="hero-titel" className="topband">
@@ -25,7 +25,15 @@ function Hero() {
         </p>
         <p className="status" aria-live="polite">
           <span className="status-dot" aria-hidden="true" />
-          {status.tekst} {opfordring}
+          {status.tekst}
+          {ringIAften && ` ${top.lateNow}`}
+        </p>
+        <p className="status-pickup">
+          <svg className="status-pin" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <path d="M6 11S2 7.2 2 4.6a4 4 0 0 1 8 0C10 7.2 6 11 6 11Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="6" cy="4.6" r="1.3" fill="currentColor" />
+          </svg>
+          {top.pickup}
         </p>
       </div>
       <div className="topband-actions">

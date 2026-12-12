@@ -45,7 +45,7 @@ export const hours = {
   // ugens pakke, hentedagene i bestil-arket og "i morgen"-teksterne følger selv.
   closedDates: [],
   // Vises før siden kender dagens dato (prerenderet HTML uden JavaScript).
-  openFallback: `Åbent fredag og lørdag fra kl. ${Number(openTime.slice(0, 2))}.`,
+  openFallback: `Åbent fredag og lørdag fra kl.\u00a0${Number(openTime.slice(0, 2))}.`,
   preorderStart, // '15:00'
   openTime, // '16:00'
   closeTime, // '20:30'
@@ -126,9 +126,17 @@ export const nav = [
 // ⚠️ Sms-bestilling hele ugen er IKKE bekræftet af ejerne endnu (dec. 2026).
 // Flaget nedenfor er derfor false: siden lover kun forudbestilling fra kl.
 // 15 samme dag. Sæt det til true, når ejerne har sagt ja til sms hele ugen.
+//
+// `smsModtages`: kan 81 75 42 99 modtage sms? Ja (Ron 12.12.2026, "det kan den
+// godt"). Sat til false falder alt tilbage til "Ring og bestil", og bestil-arket
+// bliver en huskeseddel til opkaldet (ingen tekst om sms, alle knapper er tel:).
 export const bestilling = {
   smsHeleUgen: false,
+  smsModtages: true,
 }
+
+// "sms eller telefon" / "telefon" til tekster, der nævner bestillingsvejen.
+const via = bestilling.smsModtages ? 'sms eller telefon' : 'telefon'
 
 // "3", "3 og 10", "3, 5 og 10".
 const opremsning = (liste) =>
@@ -199,18 +207,16 @@ export const home = {
   reviewsHeading: 'Gæsterne siger',
 }
 
-// Forsidens første skærm: ugens pakke og næste åbningstid.
+// Forsidens første skærm: krog, næste åbningstid og at det kun er afhentning.
 export const top = {
   h1: 'Vietnamesisk takeaway i Hjortshøj',
   hook: 'Weekendens pakker.',
   hookSub: 'Ét nummer, hele aftensmaden.',
   weekLabel: 'Ugens pakke',
-  // Efter åbningstiden: hvad gæsten kan gøre nu. Afhænger af flaget
-  // bestilling.smsHeleUgen (ejernes ja er ikke givet endnu).
-  preorder: bestilling.smsHeleUgen ? 'Forudbestil på sms nu.' : `Forudbestil fra kl.\u00a0${Number(preorderStart.slice(0, 2))} samme\u00a0dag.`,
-  orderNow: 'Bestil til afhentning.',
-  // Åbent, men for sent til at nå en hentetid i aften (sidste hentetid er ANTAGET).
-  lateNow: 'Ring og hør, om du kan nå at hente i aften.',
+  // Statuslinjens 2. linje (pin-ikon foran).
+  pickup: `Kun afhentning · ${street}`,
+  // Åbent, men ingen hentetid tilbage i aften (sidste hentetid er ANTAGET).
+  lateNow: 'Ring, hvis du vil hente i aften.',
 }
 
 // ── Prissprog: hvordan fordelen ved en pakke siges ────────────
@@ -270,7 +276,9 @@ export const ekstra = {
 export const pakkerText = {
   heading: 'Pakker',
   label: 'Faste pakker til afhentning',
-  lead: 'Tryk Bestil på en pakke, skriv navn og hentetid, og send sms\'en. Hent hos Palmy fredag eller lørdag.',
+  lead: bestilling.smsModtages
+    ? `Tryk Bestil, skriv navn og hentetid, og send bestillingen. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`
+    : `Tryk Bestil, skriv navn og hentetid, og ring med huskesedlen foran dig. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`,
   seeAll: 'Se pakkerne med billeder',
   weekMark: 'Ugens pakke',
   choose: 'Valgfri hovedret: vælg blandt de hovedretter, der koster 95 kr. på menukortet.',
@@ -334,8 +342,8 @@ export const steps = {
         : `Vi læser sms'er fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Så svarer vi og bekræfter din bestilling og hentetiden.`,
     },
     {
-      title: 'Hent hos Palmy',
-      text: `${street}. Fredag og lørdag fra kl. ${dk(openTime)} til ${dk(closeTime)}.`,
+      title: 'Hent selv hos Palmy',
+      text: `${street}, ${postalCode} ${city}. Fredag og lørdag kl.\u00a0${dk(openTime)} til ${dk(closeTime)}. Vi har ingen levering.`,
     },
   ],
   previewLabel: 'SÅDAN SER DIN SMS UD',
@@ -373,6 +381,7 @@ export const ark = {
   freeError: 'Skriv, hvad du vil bestille.',
   nameError: 'Skriv dit navn, så vi ved, hvem posen er til.',
   pickup: 'Hentes',
+  pickupNote: `Du henter selv på ${street}. Vi leverer ikke.`,
   time: 'Klokkeslæt',
   timePlaceholder: 'Vælg tid',
   timeError: 'Vælg en hentetid.',
@@ -383,19 +392,6 @@ export const ark = {
   // Vises over knappen, når en sms ikke bliver læst lige nu (flaget smsHeleUgen er false).
   notReadYet: (hvornaar) => `Vi læser sms'er ${hvornaar} fra kl.\u00a015. Du får først svar da.`,
   ring: 'Hellere ringe?',
-}
-
-// Skiltet "Bestil på forhånd" øverst på forsiden (TEKST.md "Forside").
-export const sign = {
-  heading: 'Bestil på forhånd',
-  lead: 'Ring eller send en sms med nummeret fra menukortet, så er maden klar, når du kommer.',
-  blocks: [
-    {
-      label: 'Afhentning:',
-      text: `Fra kl. ${dk(openTime)} og frem til lukketid kl. ${dk(closeTime)}`,
-    },
-    { label: 'Bestilling:', text: 'Ring eller send en sms, og bestil efter nummer.' },
-  ],
 }
 
 // Familiens tekst, ordret. Brug `historie.chapters` til visning.
@@ -528,17 +524,12 @@ export const notFound = {
 export const findOs = {
   eyebrow: 'Hjortshøj · Nord for Aarhus',
   heading: 'Vi ses i Hjortshøj.',
+  pickupLabel: 'Afhentning',
+  pickupText: 'Kun afhentning. Vi leverer ikke.',
   mapsCta: 'Åbn i Google Maps',
   reviewsCta: 'Se anmeldelser',
-  band: ['Bestil på sms eller telefon', 'Bestil efter rettens nummer'],
   followHeading: 'Følg med fra køkkenet',
   region: 'Nord for Aarhus.',
-  blocks: [
-    { label: 'Åbent', text: `${hours.line}. Resten af ugen holder vi lukket.` },
-    { label: 'Telefon', phone: true },
-    { label: 'Bestil:', text: hours.preorderLine, gold: true },
-    { label: 'Afhentning:', text: hours.pickupLine, gold: true },
-  ],
   qaHeading: 'Spørgsmål og svar',
 }
 
@@ -548,8 +539,12 @@ export const findOs = {
 export const faq = {
   items: [
     {
+      question: 'Leverer I?',
+      answer: `Nej. Du bestiller på ${via} og henter selv hos os på ${street}.`,
+    },
+    {
       question: 'Kan jeg bestille online?',
-      answer: 'Nej. Du bestiller på sms eller telefon. Det går hurtigst, hvis du bestiller efter nummeret på menukortet.',
+      answer: `Nej. Du bestiller på ${via}. Det går hurtigst, hvis du bestiller efter nummeret på menukortet.`,
     },
     {
       question: 'Hvilken slags mad laver I?',

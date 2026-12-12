@@ -7,22 +7,28 @@
 // Alle fakta (navn, adresse, tider, priser) hentes fra content.js og
 // data/menu.ts — intet hardcodes her.
 
-import { business, faq, google, hours, social } from './content'
+import { bestilling, business, faq, google, hours, social } from './content'
 import { SECTIONS, dishes, getDishesBySection } from './data/menu'
+import { laveste } from './data/pakker'
 
 // Kanonisk domæne. www-varianten er den offentlige adresse; apex 301'er hertil
 // (public/_redirects). Skal matche robots.txt og sitemap.xml.
 export const SITE_URL = 'https://www.palmyspisested.com'
 export const abs = (path = '/') => `${SITE_URL}${path}`
 
+// Delebilledet: tre rigtige fotos og pakkernes laveste pris (scripts/make-og-pakker.mjs).
+// Logo-billedet palmy-og.jpg ligger stadig i repoet (scripts/make-og.mjs).
 const OG_IMAGE = {
-  url: abs('/images/palmy-og.jpg'),
+  url: abs('/images/palmy-og-pakker.jpg'),
   width: 1200,
   height: 630,
-  // Logoet på grøn (scripts/make-og.mjs), ingen anden tekst.
-  alt: `${business.name}, logo med to palmer på mørkegrøn`,
+  alt: `Nudler, forårsruller og stegt and fra Palmy. Weekendens pakker fra ${laveste()} kr. Kun afhentning i ${business.city}.`,
   type: 'image/jpeg',
 }
+
+// "sms eller telefon" / "telefon" (flaget bestilling.smsModtages).
+const via = bestilling.smsModtages ? 'sms eller telefon' : 'telefon'
+const bestilPaa = bestilling.smsModtages ? `på sms eller ring ${business.phoneDisplay}` : `ved at ringe på ${business.phoneDisplay}`
 
 // Koordinater for Hjortshøj Stationsvej 6 (fra det eksisterende schema).
 const GEO = { latitude: 56.2449015, longitude: 10.2683485 }
@@ -164,8 +170,13 @@ const SITE_SUFFIX = ` · ${business.name}`
 
 const ROUTES = {
   '/': {
-    title: `${business.name} | Vietnamesisk restaurant i ${business.city}`,
-    description: `${business.name} i ${business.city} serverer frisklavet vietnamesisk mad. Se ugens pakke og menuen, find åbningstider og bestil takeaway på sms eller telefon. Vi har åbent ${hours.daysLong}.`,
+    title: `${business.name} · Vietnamesisk takeaway i ${business.city}`,
+    description: `Vietnamesisk takeaway i ${business.city}. Pakker til hele aftensmaden fra ${laveste()} kr. Bestil ${bestilPaa}, og hent selv fredag eller lørdag kl. ${hours.time.replaceAll('\u00a0', ' ')}. Kun afhentning.`,
+    // Delingen i en gruppe: kort, med pris og afhentning.
+    og: {
+      title: `Palmy · Weekendens pakker til afhentning i ${business.city}`,
+      description: `Hele aftensmaden fra ${laveste()} kr. Bestil på ${via}, hent selv fredag eller lørdag.`,
+    },
     robots: 'index, follow',
     jsonLd: () => [restaurantSchema(), websiteSchema()],
     sitemap: { priority: '1.0', changefreq: 'monthly' },
@@ -173,7 +184,7 @@ const ROUTES = {
   // Pakkernes priser er forslag (data/pakker.ts) og står derfor ikke i schema.org.
   '/pakker': {
     title: `Pakker${SITE_SUFFIX} · vietnamesisk takeaway i ${business.city}`,
-    description: `Faste pakker til afhentning hos ${business.name} i ${business.city}: til én, til to og til familien. Bestil pakkens nummer på sms eller telefon.`,
+    description: `Faste pakker til afhentning hos ${business.name} i ${business.city}: til én, til to og til familien. Bestil pakkens nummer på ${via}. Kun afhentning.`,
     robots: 'index, follow',
     jsonLd: () => [],
     sitemap: { priority: '0.9', changefreq: 'monthly' },
@@ -306,8 +317,8 @@ export function renderHead(pathname) {
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escapeAttr(business.name)}" />`,
     `<meta property="og:locale" content="da_DK" />`,
-    `<meta property="og:title" content="${escapeAttr(seo.title)}" />`,
-    `<meta property="og:description" content="${escapeAttr(seo.description)}" />`,
+    `<meta property="og:title" content="${escapeAttr(seo.og?.title ?? seo.title)}" />`,
+    `<meta property="og:description" content="${escapeAttr(seo.og?.description ?? seo.description)}" />`,
     ...(seo.canonical ? [`<meta property="og:url" content="${escapeAttr(seo.canonical)}" />`] : []),
     `<meta property="og:image" content="${escapeAttr(OG_IMAGE.url)}" />`,
     `<meta property="og:image:type" content="${OG_IMAGE.type}" />`,
@@ -315,8 +326,8 @@ export function renderHead(pathname) {
     `<meta property="og:image:height" content="${OG_IMAGE.height}" />`,
     `<meta property="og:image:alt" content="${escapeAttr(OG_IMAGE.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${escapeAttr(seo.title)}" />`,
-    `<meta name="twitter:description" content="${escapeAttr(seo.description)}" />`,
+    `<meta name="twitter:title" content="${escapeAttr(seo.og?.title ?? seo.title)}" />`,
+    `<meta name="twitter:description" content="${escapeAttr(seo.og?.description ?? seo.description)}" />`,
     `<meta name="twitter:image" content="${escapeAttr(OG_IMAGE.url)}" />`,
     `<meta name="twitter:image:alt" content="${escapeAttr(OG_IMAGE.alt)}" />`,
     ...seo.jsonLd().map(jsonLdScript),

@@ -294,6 +294,7 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
             {ark.timeError}
           </p>
         )}
+        <p className="ark-micro">{ark.pickupNote}</p>
       </fieldset>
 
       <p className="ark-micro">{ark.micro}</p>

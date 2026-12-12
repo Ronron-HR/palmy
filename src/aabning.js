@@ -73,15 +73,15 @@ const hvornaar = (dag) => {
 export function naesteAabning(date) {
   const { dato, ugedag, minutter: nu } = danskTid(date)
   if (erAabenDag(dato, ugedag)) {
-    if (nu < minutter(hours.openTime)) return { aaben: false, tekst: `Åbner i dag kl. ${kl(hours.openTime)}.` }
-    if (nu < minutter(hours.closeTime)) return { aaben: true, tekst: `Åbent nu til kl. ${kl(hours.closeTime)}.` }
+    if (nu < minutter(hours.openTime)) return { aaben: false, tekst: `Åbner i dag kl.\u00a0${kl(hours.openTime)}.` }
+    if (nu < minutter(hours.closeTime)) return { aaben: true, tekst: `Åbent nu til kl.\u00a0${kl(hours.closeTime)}.` }
   }
   const lukketIDag = hours.openDays.includes(ugedag) && hours.closedDates.includes(dato)
   const naeste = naesteAabneDag(dato, ugedag)
   if (!naeste) return { aaben: false, tekst: hours.openFallback }
   return {
     aaben: false,
-    tekst: `${lukketIDag ? 'Lukket i dag. ' : ''}Åbner ${hvornaar(naeste)} kl. ${kl(hours.openTime)}.`,
+    tekst: `${lukketIDag ? 'Lukket i dag. ' : ''}Åbner ${hvornaar(naeste)} kl.\u00a0${kl(hours.openTime)}.`,
   }
 }
 
