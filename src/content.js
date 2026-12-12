@@ -130,9 +130,11 @@ export const nav = [
 // `smsModtages`: kan 81 75 42 99 modtage sms? Ja (Ron 12.12.2026, "det kan den
 // godt"). Sat til false falder alt tilbage til "Ring og bestil", og bestil-arket
 // bliver en huskeseddel til opkaldet (ingen tekst om sms, alle knapper er tel:).
+// SLÅET FRA af Ron 12.12.2026 (Telegram 2478: "drop sms tingen bare ring"): gæsten
+// skal også vælge ris eller nudler, så bestilling sker kun over telefonen.
 export const bestilling = {
   smsHeleUgen: true,
-  smsModtages: true,
+  smsModtages: false,
 }
 
 // "sms eller telefon" / "telefon" til tekster, der nævner bestillingsvejen.
