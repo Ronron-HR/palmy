@@ -2311,8 +2311,10 @@ input:focus-visible + .ark-box {
   .ark-sammenlign {
     margin-bottom: var(--space-1);
   }
-  .ark-tekst {
+  .ark-tekst,
+  .ark-tekst-stor {
     max-height: 18dvh;
+    font-size: 15px;
   }
 }
 
