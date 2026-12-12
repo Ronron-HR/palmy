@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SECTIONS, getDishesBySection } from '../../data/menu'
-import { menuText } from '../../content'
+import { menuText, pakkerText } from '../../content'
+import { pakker } from '../../data/pakker'
+import PakkeRow from '../PakkeRow'
 import SectionHeader from './SectionHeader'
 import DishCard from './DishCard'
 
@@ -9,7 +11,10 @@ import DishCard from './DishCard'
 // Forside og /menu, så de to visninger ikke kan skride fra hinanden.
 // Numre og rækkefølge kommer udelukkende fra data/menu.ts.
 
-const sections = SECTIONS.filter((s) => getDishesBySection(s.id).length > 0)
+// Pakkerne står øverst som egen gruppe (data/pakker.ts); derefter kortets
+// egne sektioner.
+const PAKKER = { id: 'pakker', title: pakkerText.heading, note: pakkerText.menuNote }
+const sections = [PAKKER, ...SECTIONS.filter((s) => getDishesBySection(s.id).length > 0)]
 const INTRO_KEY = 'palmy-menu-intro'
 
 // useLayoutEffect giver en advarsel under prerender; på serveren er det no-op.
@@ -138,7 +143,7 @@ function MenuSections() {
       </nav>
 
       {sections.map((section, i) => {
-        const dishes = getDishesBySection(section.id)
+        const dishes = section.id === PAKKER.id ? [] : getDishesBySection(section.id)
         return (
           <section
             key={section.id}
@@ -148,13 +153,23 @@ function MenuSections() {
             className="cat"
           >
             <SectionHeader id={`${section.id}-titel`} title={section.title} note={section.note} />
-            <ul className={dishes.every((d) => d.number == null) ? 'cat-list cat-list-2' : 'cat-list'}>
-              {dishes.map((dish) => (
-                <li key={dish.id} className="break-inside-avoid">
-                  <DishCard dish={dish} />
-                </li>
-              ))}
-            </ul>
+            {section.id === PAKKER.id ? (
+              <ul className="cat-list">
+                {pakker.map((pakke) => (
+                  <li key={pakke.nr} className="break-inside-avoid">
+                    <PakkeRow pakke={pakke} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className={dishes.every((d) => d.number == null) ? 'cat-list cat-list-2' : 'cat-list'}>
+                {dishes.map((dish) => (
+                  <li key={dish.id} className="break-inside-avoid">
+                    <DishCard dish={dish} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         )
       })}

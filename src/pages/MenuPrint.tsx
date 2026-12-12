@@ -1,5 +1,7 @@
 import { SECTIONS, getDishesBySection } from '../data/menu'
-import { internt } from '../content'
+import { internt, pakkerText } from '../content'
+import { pakker } from '../data/pakker'
+import PakkeRow from '../components/PakkeRow'
 import SectionHeader from '../components/menu/SectionHeader'
 import DishCard from '../components/menu/DishCard'
 import Link from '../components/Link'
@@ -45,6 +47,12 @@ function MenuPrint() {
         </div>
 
         <div className="mt-8 columns-2 gap-(--menu-col-gap)">
+          <div className="mb-8 break-inside-avoid">
+            <SectionHeader title={pakkerText.heading} note={pakkerText.menuNote} level={2} />
+            {pakker.map((pakke) => (
+              <PakkeRow key={pakke.nr} pakke={pakke} action={false} />
+            ))}
+          </div>
           {SECTIONS.map((section) => {
             const sectionDishes = getDishesBySection(section.id)
             if (sectionDishes.length === 0) return null

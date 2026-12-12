@@ -1,4 +1,4 @@
-import { business, faq, findOs, hours, shared, social, ui } from '../content'
+import { business, faq, findOs, hours, shared, sms, social, ui } from '../content'
 import Layout from '../components/Layout'
 import Picture from '../components/Picture'
 
@@ -55,8 +55,8 @@ function FindOs() {
             <br />
             <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
           </a>
-          <a href={`tel:${business.phoneHref}`} className="btn-line no-underline">
-            {shared.ringCta} <span aria-hidden="true">↗</span>
+          <a href={sms.href(sms.body)} className="btn-fill press no-underline">
+            {sms.cta}
           </a>
         </div>
       </section>

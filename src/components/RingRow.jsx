@@ -1,4 +1,4 @@
-import { business, ringRow } from '../content'
+import { business, ringRow, sms } from '../content'
 
 // "Ring og bestil · 81 75 42 99" med forklaringen ved siden af. Afslutter
 // forsiden, menuen og de øvrige sider (Footer).
@@ -9,7 +9,12 @@ function RingRow() {
         {ringRow.lead} <span aria-hidden="true">·</span>{' '}
         <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
       </a>
-      <p className="ring-row-text">{ringRow.text}</p>
+      <div className="ring-row-text">
+        <p>{ringRow.text}</p>
+        <a href={sms.href(sms.body)} className="btn-fill press mt-4 no-underline">
+          {sms.cta}
+        </a>
+      </div>
     </div>
   )
 }

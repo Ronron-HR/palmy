@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { business, ui } from '../content'
+import { business, shared, sms } from '../content'
 
-// Ring-bar, kun mobil < 768 px (KOMPONENTER.md §5, MOTION.md).
-// Skjult, mens skiltets telefonbjælke er på skærmen; glider op, når den er ude.
+// Bestil-bar, kun mobil < 768 px: "Sms bestilling" og "Ring og bestil" side
+// om side i bunden. Skjult, mens sidens egne bestillingsknapper (forsidens
+// første skærm) eller headerens knap er på skærmen; glider op, når de er ude.
 // I skjult tilstand er baren `inert` + aria-hidden, så den hverken kan
 // fokuseres, klikkes eller læses op.
 function RingBar({ targetRef }) {
@@ -17,15 +18,19 @@ function RingBar({ targetRef }) {
   }, [targetRef])
 
   return (
-    <a
-      href={`tel:${business.phoneHref}`}
+    <div
       data-visible={visible}
       inert={!visible}
       aria-hidden={visible ? undefined : 'true'}
-      className="bar ring-bar fixed inset-x-0 bottom-0 z-40 flex h-(--ringbar-height) items-center justify-center bg-black text-md font-bold text-mint tabular-nums no-underline md:hidden"
+      className="ring-bar fixed inset-x-0 bottom-0 z-40 grid h-(--ringbar-height) grid-cols-2 md:hidden"
     >
-      {ui.ringBar}
-    </a>
+      <a href={sms.href(sms.body)} className="bar ring-bar-sms no-underline">
+        {sms.ctaShort}
+      </a>
+      <a href={`tel:${business.phoneHref}`} className="bar ring-bar-call no-underline">
+        {shared.ringCta}
+      </a>
+    </div>
   )
 }
 

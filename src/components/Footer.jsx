@@ -14,6 +14,9 @@ function Footer({ closing = 'default' }) {
         </div>
       )}
       <footer id="kontakt" className="site-footer">
+        <div className="frame mx-auto footer-big-wrap" aria-hidden="true">
+          <span className="footer-big">Palmy</span>
+        </div>
         <div className="frame mx-auto footer-bar">
           <Link to="/" className="footer-word no-underline">
             Palmy

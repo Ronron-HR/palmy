@@ -1,4 +1,5 @@
 import { hours, menuText } from '../content'
+import Bestil from '../components/Bestil'
 import Layout from '../components/Layout'
 import MenuSections from '../components/menu/MenuSections'
 
@@ -16,6 +17,7 @@ function MenuPage() {
         <p className="page-lead">
           {hours.line}. {hours.preorderShort}.
         </p>
+        <Bestil className="mt-6" />
       </header>
       <MenuSections />
       <div className="mt-14">
