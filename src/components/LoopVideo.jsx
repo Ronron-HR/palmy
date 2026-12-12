@@ -5,7 +5,7 @@ import { videos, videoSources } from '../media'
 // - muted playsinline loop preload="none" poster aria-hidden. Ingen autoplay.
 //   Posteren sættes, når videoen er nær skærmen (sparer ~110 KB ved load).
 // - Afspilles kun, når mindst 50 % er i billedet; pauses, så snart den forlader.
-// - prefers-reduced-motion: reduce eller navigator.connection.saveData:
+// - prefers-reduced-motion: reduce, navigator.connection.saveData eller en 2g-forbindelse:
 //   afspilning startes aldrig — kun posterbilledet vises.
 // `noscriptPoster`: uden JavaScript lægges posteren oven på videoen (forælderen skal være position: relative).
 // `eager`: i første skærm står posteren i markuppen, så den er sidens LCP.
@@ -35,7 +35,8 @@ function LoopVideo({ id, className = '', style, eager = false, noscriptPoster = 
     )
     near.observe(video)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const saveData = navigator.connection?.saveData === true
+    // Spar data: dataspare og langsomme forbindelser får kun posteren.
+    const saveData = navigator.connection?.saveData === true || /(^|-)2g$/.test(navigator.connection?.effectiveType ?? '')
     if (reduced || saveData) return () => near.disconnect()
 
     const io = new IntersectionObserver(

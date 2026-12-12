@@ -210,5 +210,6 @@
   --text-pack-name: clamp(17px, 1.6vw, 22px);
   --text-pack-items: 13.5px;    /* flisens indhold, mobil */
   --pack-gap-x: 12px;           /* mellem to fliser; 24 px (--space-6) fra 768 px */
+  --section-gap-lg: 96px;       /* før Køkkenet og Gæsterne på computer (var 64 overalt) */
   --crop-solo-scale: 1.7;       /* tæt beskæring af nudlerne til Solo-menu */
 }

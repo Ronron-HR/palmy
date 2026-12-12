@@ -72,7 +72,8 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
       {note && <span className="flise-note tabular-nums">{note}</span>}
       {detalje && (
         <span className="flise-sammenlign tabular-nums">
-          {pris.enkeltvis(pakke.enkeltpris)}. {pris.pakkepris(pakke.pris)}.
+          <span className="nowrap-del">{pris.enkeltvis(pakke.enkeltpris)}</span>{' '}
+          <span className="nowrap-del">{pris.pakkepris(pakke.pris)}</span>
         </span>
       )}
     </SmsLink>

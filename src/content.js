@@ -337,9 +337,24 @@ export const hero = {
 }
 
 // Fælles sektioner fra palmy_handoff (INDHOLD.md "Gennemgående tekster").
+export const footer = {
+  pickupHeading: 'Afhentning',
+  pickupText: 'Kun afhentning',
+  openHeading: 'Åbent',
+  orderHeading: 'Bestil',
+  route: 'Rutevejledning',
+  links: [
+    { label: 'Pakker', href: '/pakker' },
+    { label: 'Menu', href: '/menu' },
+    { label: 'Anmeldelser', href: '/anmeldelser' },
+    { label: 'Billeder', href: '/billeder' },
+    { label: 'Om Palmy', href: '/historien' },
+    { label: 'Find os', href: '/find-os' },
+  ],
+}
+
 export const shared = {
   ringCta: 'Ring og bestil',
-  footerReviews: 'Anmeldelser',
   footerPrivacy: 'Privatliv',
   rollHeading: 'Maden, som den ser ud hos os',
 }
