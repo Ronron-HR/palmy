@@ -1376,7 +1376,7 @@ html[data-menu-intro] .cat {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--pack-gap-x);
-  row-gap: var(--space-6);
+  row-gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1417,8 +1417,7 @@ html[data-menu-intro] .cat {
   transform-origin: 35% 35%;
 }
 .flise-spar,
-.flise-uge,
-.flise-koekken {
+.flise-uge {
   position: absolute;
   left: 0;
   padding: 5px var(--space-2) 4px;
@@ -1435,15 +1434,6 @@ html[data-menu-intro] .cat {
   top: 0;
   background: var(--color-green);
   color: var(--color-paper);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-.flise-koekken {
-  top: 0;
-  right: 0;
-  left: auto;
-  background: var(--color-paper);
-  color: var(--color-green);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -1572,19 +1562,52 @@ html[data-menu-intro] .cat {
   }
 }
 .vaeg-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
   margin-top: var(--space-6);
-  padding-top: var(--space-4);
+  padding-top: var(--space-2);
   border-top: 2px solid var(--color-green);
 }
-.vaeg-note p {
+.vaeg-forklaring {
   max-width: 34em;
   font-size: var(--text-xs);
   color: var(--color-muted);
+}
+.tillid-score {
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+}
+.tillid-sub {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.tillid-sub .text-link {
+  font-size: 13px;
+}
+/* Citatet står kun på mobil; på computer er anmeldelserne tæt på. */
+.tillid-citat {
+  margin: var(--space-2) 0 0;
+}
+.tillid-citat blockquote {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.35;
+}
+.tillid-citat figcaption {
+  margin-top: var(--space-1);
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+}
+@media (width >= 48rem) {
+  .vaeg-note {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 24em);
+    align-items: start;
+    column-gap: var(--space-10);
+  }
+  .tillid-citat {
+    display: none;
+  }
 }
 .vaeg-alle {
   display: inline-flex;
@@ -1695,6 +1718,58 @@ html[data-menu-intro] .cat {
   .kitchen {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     column-gap: var(--space-16);
+    align-items: center;
+  }
+}
+
+/* Afhentning som en fordel: facaden, hvor og hvornår. */
+.afhent {
+  display: grid;
+  gap: var(--space-6);
+}
+.afhent-foto {
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-food);
+}
+.afhent-foto picture {
+  display: block;
+  height: 100%;
+}
+.afhent-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos-facade);
+}
+.afhent-titel {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  font-stretch: 90%;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+.afhent-rows {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-green);
+}
+.afhent-rows > li {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+.afhent-rows .text-link {
+  display: flex;
+  margin-top: var(--space-1);
+}
+@media (width >= 48rem) {
+  .afhent {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-12);
     align-items: center;
   }
 }

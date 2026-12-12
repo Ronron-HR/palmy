@@ -1,7 +1,8 @@
-import { anmeldelser, google, hero, home, reviewsWithText, reviewText, vaeg } from '../content'
+import { anmeldelser, google, hero, historie, home, reviewsWithText, reviewText, tillid, vaeg } from '../content'
 import { pakker, forsideVaeg } from '../data/pakker'
 import { forklaring } from '../prissprog'
 import { useUgensPakke } from '../hooks/useUgensPakke'
+import Afhentning from '../components/Afhentning'
 import Anmeldelse from '../components/Anmeldelse'
 import EkstraIPosen from '../components/EkstraIPosen'
 import Hero from '../components/Hero'
@@ -16,6 +17,9 @@ import Saadan from '../components/Saadan'
 // foto, pris og "Spar" synlige samtidig · noget ekstra i posen · sådan
 // bestiller du (med sms'en vist) · køkkenet · gæsternes anmeldelser.
 // Footeren afslutter; "Ring og bestil"-rækken er erstattet af Sådan bestiller du.
+// Det korteste citat, ordret fra Google: kort nok til at stå under pakkevæggen.
+const korteste = reviewsWithText.reduce((a, b) => (b.text.length < a.text.length ? b : a))
+
 function Home() {
   const ugens = useUgensPakke()
   return (
@@ -37,13 +41,30 @@ function Home() {
           <Link to="/pakker" className="vaeg-alle no-underline">
             {vaeg.allPackages(pakker.length)} <Pil />
           </Link>
-          <p>{forklaring()}</p>
+          <div className="tillid">
+            <p className="tillid-score tabular-nums">{reviewText.summary(google)}</p>
+            <p className="tillid-sub">
+              {reviewText.checked(google)} ·{' '}
+              <Link to="/anmeldelser" className="text-link link-tap">
+                {tillid.allReviews}
+              </Link>
+            </p>
+            <figure className="tillid-citat">
+              <blockquote>“{korteste.text}”</blockquote>
+              <figcaption>
+                {korteste.name} · {reviewText.source}
+              </figcaption>
+            </figure>
+          </div>
+          <p className="vaeg-forklaring">{forklaring()}</p>
         </div>
       </section>
 
       <EkstraIPosen />
 
       <Saadan />
+
+      <Afhentning />
 
       <section aria-labelledby="koekken-titel" className="section kitchen">
         <figure className="kitchen-media">
@@ -59,7 +80,7 @@ function Home() {
             {hero.claim[1]}
           </p>
           <p className="kitchen-text">
-            {home.family}{' '}
+            {historie.short}{' '}
             <Link to="/historien" className="text-link">
               {home.familyLink}
             </Link>

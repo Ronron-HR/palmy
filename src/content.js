@@ -192,8 +192,6 @@ export const ui = {
 
 // Forsiden efter menuen (TEKST.md "Forside").
 export const home = {
-  family:
-    'Palmy drives af Thi og Nam. Maden laves efter familiens opskrifter, og de står selv i køkkenet hver fredag og lørdag.',
   familyLink: 'Historien',
   allReviews: 'Alle anmeldelser',
   allPhotos: 'Alle billeder',
@@ -259,10 +257,25 @@ export const prisSpar = {
 // Pakkevæggen på forsiden og /pakker.
 export const vaeg = {
   week: 'UGENS PAKKE',
-  kitchenPhoto: 'FRA KØKKENET',
+  kitchenPhoto: 'Foto fra køkkenet',
   order: 'Bestil',
   allPackages: (n) => `Se alle ${n} pakker`,
   hint: 'Pakkens indhold',
+}
+
+// Tillidslinjen under pakkevæggen (kun tal og citat fra Google, se `google`).
+export const tillid = {
+  allReviews: 'Læs anmeldelserne',
+}
+
+// Afhentning som en fordel (forsiden, mellem Sådan bestiller du og Køkkenet).
+// "Hent selv i Hjortshøj" lover intet om maden (ejerne har ikke sagt ja til "varm og klar").
+export const afhent = {
+  heading: 'Hent selv i Hjortshøj.',
+  route: 'Rutevejledning',
+  choose: bestilling.smsModtages
+    ? 'Du vælger hentetiden, når du bestiller. Vi svarer og bekræfter den.'
+    : 'Du siger hentetiden, når du ringer. Vi bekræfter den.',
 }
 
 // Noget ekstra i posen? (forsiden)
