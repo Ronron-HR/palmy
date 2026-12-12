@@ -98,8 +98,22 @@
   transform: translateY(0);
   transition-duration: var(--dur-bar-in);
 }
-.ring-bar[data-visible="true"]:active {
-  transform: scale(var(--press-scale));
+/* De to halvdele: sms (fyldt) og telefon (lys). */
+.ring-bar > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+.ring-bar-sms {
+  background: var(--color-green);
+  color: var(--color-mint);
+}
+.ring-bar-call {
+  background: var(--color-paper);
+  box-shadow: inset 0 var(--rule-w) 0 var(--color-green);
+  color: var(--color-green);
 }
 
 /* Kategori-nav: skjult scrollbar på mobil; den aktive streg glider. */
@@ -163,8 +177,7 @@ html[data-menu-intro] .cat {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .press:active,
-  .ring-bar[data-visible="true"]:active {
+  .press:active {
     transform: none;
   }
   .overlay,
@@ -225,7 +238,7 @@ html[data-menu-intro] .cat {
 
 .wordmark,
 .footer-word,
-.hero-word,
+.footer-big,
 .title-xl,
 .title-md,
 .cat-title,
@@ -386,163 +399,373 @@ html[data-menu-intro] .cat {
   border-bottom-color: var(--color-green);
 }
 
-/* ── Forsidens første skærm ─────────────────────────────────── */
+/* ── Forsidens første skærm: ugens pakke ────────────────────── */
 
-.hero {
-  container-type: inline-size;
-  padding-top: 4px;
-}
-/* PALMY fylder hele bredden (måleforhold: ordets bredde ÷ skriftstørrelse). */
-.hero-word {
-  display: block;
-  margin: 0;
-  font-size: calc(100cqi / 4.56);
-  font-weight: 900;
-  font-stretch: 125%;
-  letter-spacing: -0.035em;
-  line-height: 0.8;
-  text-align: center;
-  text-transform: uppercase;
-}
-.hero-kicker {
-  display: block;
-  margin: 14px 0 22px;
-  font-size: clamp(11px, 1.1vw, 14px);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  text-align: center;
-  text-transform: uppercase;
-}
-.hero-strip {
+/* Mobil: fotoet til kanten øverst, teksten under. Desktop: teksten til
+   venstre, fotoet til højre kant i fuld højde. */
+.top {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  margin-inline: calc(-1 * var(--gutter-mobile));
 }
-.hero-photo {
+.top-photo {
+  position: relative;
+  height: clamp(200px, 54vw, 300px);
+  margin: 0 calc(-1 * var(--gutter-mobile));
   overflow: hidden;
   background: var(--color-food);
 }
-.hero-photo-a,
-.hero-photo-b {
-  height: clamp(200px, 30vw, 420px);
+.top-photo picture {
+  display: block;
+  height: 100%;
 }
-.hero-photo-a img {
+.top-photo img {
   object-position: 50% 45%;
 }
-/* Mobil: kortet står under fotoene, ikke oven på dem. */
-.hero-card {
-  grid-column: 1 / -1;
+/* Siger ærligt, hvilken ret billedet viser (ingen pakke er fotograferet samlet). */
+.top-caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 88%;
+  padding: 6px 10px 6px var(--gutter-mobile);
+  background: var(--color-paper);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.top-text {
+  container-type: inline-size;
+  padding-top: 18px;
+}
+.top-h1 {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.top-status {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.top-pack {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: var(--rule-w) solid var(--color-green);
+}
+.top-label {
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 2vw, 26px);
+  font-style: italic;
+  line-height: 1.15;
+}
+/* Pakkens navn er sidens største ord; alt andet står stille omkring det. */
+.top-name {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  /* Skaleres efter spaltens bredde, så det længste ord ("Familiepakken")
+     altid kan stå på én linje uden at blive skåret. */
+  font-size: clamp(36px, 14.5cqi, 124px);
+  font-weight: 900;
+  font-stretch: 84%;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}
+.top-items {
+  max-width: 40ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.top-price {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding: 22px var(--gutter-mobile);
-  background: var(--color-paper);
-}
-.hero-card-text {
+  align-items: baseline;
+  gap: 2px 14px;
+  margin-top: 12px;
   font-family: var(--font-serif);
-  font-size: clamp(26px, 2.6vw, 38px);
-  font-style: italic;
-  line-height: 1.1;
+  font-size: clamp(44px, 6vw, 84px);
+  font-weight: var(--weight-bold);
+  line-height: 1;
 }
-.hero-hours {
+.top-single {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.top .order-actions {
+  margin-top: 18px;
+}
+@media (width >= 48rem) {
+  .top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(28px, 4vw, 64px);
+    align-items: stretch;
+    padding-top: 8px;
+  }
+  .top-photo {
+    order: 2;
+    height: auto;
+    min-height: clamp(460px, 62vh, 680px);
+    margin: 0 calc(-1 * var(--gutter-mobile)) 0 0;
+  }
+  .top-photo picture {
+    position: absolute;
+    inset: 0;
+  }
+  .top-caption {
+    max-width: 70%;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .top-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 24px;
+  }
+  .top-h1 {
+    font-size: 13px;
+  }
+  .top-status {
+    font-size: 19px;
+  }
+  .top-pack {
+    margin-top: 24px;
+    padding-top: 22px;
+  }
+  .top-items {
+    margin-top: 18px;
+    font-size: 18px;
+  }
+  .top-price {
+    margin-top: 18px;
+  }
+  .top .order-actions {
+    margin-top: 28px;
+  }
+}
+
+/* ── Bestil: sms (hovedknap) og telefon ─────────────────────── */
+
+.order-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.order-actions > a {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+/* Hovedknappen: fyldt grøn flade. Bruges kun til "Sms din bestilling". */
+.btn-fill {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px 12px;
-  margin-block: 18px;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-}
-.hero-hours > [aria-hidden] {
-  display: none;
-}
-.hero-bottom {
-  display: grid;
-  gap: 18px;
-}
-.hero-photo-c {
-  height: clamp(110px, 11vw, 150px);
-  margin-inline: calc(-1 * var(--gutter-mobile));
-}
-.hero-photo-c img {
-  object-position: 50% 40%;
-}
-.hero-claim {
-  padding-top: 16px;
-  border-top: var(--rule-w) solid var(--color-green);
-  font-family: var(--font-serif);
-  font-style: italic;
-}
-.hero-claim > p {
-  font-size: clamp(34px, 4vw, 60px);
-  line-height: 1.02;
-}
-/* Nummeret under "Hjemmelavet. Hver weekend." */
-.hero-call {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: clamp(22px, 2.2vw, 32px);
+  min-height: 54px;
+  padding: 12px 24px;
+  background: var(--color-green);
+  font-size: 17px;
+  font-weight: 800;
   line-height: 1.1;
+  color: var(--color-mint);
+  transition:
+    background-color 180ms var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.btn-lg {
+  min-height: 54px;
+  padding-inline: 20px;
+  font-size: 16px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .hero-call:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
+  .btn-fill:hover {
+    background: var(--color-green-dark);
   }
 }
 @media (width >= 48rem) {
-  .hero-strip {
-    position: relative;
+  .order-actions > a {
+    flex: 0 1 auto;
+  }
+}
+
+/* ── Pakker: rækker som på menukortet ───────────────────────── */
+
+.pack-list {
+  margin-top: 20px;
+  border-top: var(--rule-w) solid var(--color-green);
+}
+.pack-row {
+  align-items: start;
+}
+.pack-for {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pack-items {
+  grid-column: 2 / -1;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+.pack-items > li {
+  display: inline;
+}
+.pack-items > li + li::before {
+  content: " + ";
+}
+.pack-price {
+  font-size: clamp(21px, 2.1vw, 28px);
+}
+.pack-single {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.pack-sms {
+  grid-column: 2 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-size: 15px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.badge-week {
+  display: inline-block;
+  margin-left: 10px;
+  padding: var(--badge-pad-y) var(--badge-pad-x);
+  border: 1px solid var(--color-green);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: var(--tracking-badge);
+  text-transform: uppercase;
+  vertical-align: 3px;
+  white-space: nowrap;
+}
+/* Desktop: navn over indhold i samme spalte; nummer, pris og sms midt for. */
+@media (width >= 48rem) {
+  .pack-row > .dish-number,
+  .pack-prices,
+  .pack-sms {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .pack-row > .dish-number {
+    grid-column: 1;
+  }
+  .pack-name {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+  .pack-prices {
+    grid-column: 3;
+  }
+  .pack-items {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 3px;
+  }
+  .pack-sms {
+    grid-column: 4;
+    justify-self: end;
+  }
+}
+.pack-note {
+  max-width: 60ch;
+  margin-top: 28px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* /pakker: titel og knapper ved siden af ét stort madbillede. */
+.pack-head {
+  display: grid;
+  gap: 28px;
+}
+.pack-photo {
+  margin: 0;
+}
+.pack-photo-frame {
+  aspect-ratio: 16 / 10;
+  margin-inline: calc(-1 * var(--gutter-mobile));
+  overflow: hidden;
+  background: var(--color-food);
+}
+.pack-photo-frame img {
+  object-position: 50% 55%;
+}
+@media (width >= 48rem) {
+  .pack-head {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: clamp(28px, 4vw, 64px);
+    align-items: end;
+  }
+  .pack-photo-frame {
     margin-inline: 0;
   }
-  .hero-card {
-    position: absolute;
-    left: clamp(12px, 2vw, 28px);
-    top: 50%;
-    flex-direction: column;
-    align-items: flex-start;
-    width: min(34%, 340px);
-    padding: clamp(18px, 2vw, 28px);
-    transform: translateY(-50%);
+}
+
+/* ── Sådan bestiller du ─────────────────────────────────────── */
+
+.how {
+  display: grid;
+  gap: 24px;
+}
+.how-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+  border-top: var(--rule-w) solid var(--color-green);
+}
+.how-list > li {
+  display: grid;
+  grid-template-columns: clamp(44px, 5vw, 72px) minmax(0, 1fr);
+  column-gap: 14px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 15px;
+  line-height: 1.5;
+  counter-increment: how;
+}
+.how-list > li::before {
+  content: counter(how);
+  grid-row: 1 / span 2;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1;
+}
+.how-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1.2;
+}
+@media (width >= 64rem) {
+  .how {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(40px, 6vw, 96px);
   }
-  .hero-hours > [aria-hidden] {
-    display: inline;
-  }
-  /* Tiderne mellem to streger. */
-  .hero-hours {
-    flex-direction: row;
-  }
-  .hero-hours::before,
-  .hero-hours::after {
-    content: "";
-    flex: 1;
-    height: 0;
-    border-top: var(--rule-w) solid var(--color-green);
-  }
-  .hero-hours::before {
-    margin-right: 20px;
-  }
-  .hero-hours::after {
-    margin-left: 20px;
-  }
-  .hero-bottom {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0;
-    align-items: center;
-  }
-  .hero-photo-c {
-    margin-inline: 0;
-  }
-  .hero-claim {
-    padding: 0 0 0 clamp(20px, 3vw, 40px);
-    margin-left: clamp(20px, 3vw, 40px);
-    border-top: 0;
-    border-left: var(--rule-w) solid var(--color-green);
-  }
+}
+.kitchen-text {
+  max-width: 56ch;
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.55;
 }
 
 /* ── Menuen: udvalgte retter og hele kortet ─────────────────── */
@@ -711,7 +934,7 @@ html[data-menu-intro] .cat {
   line-height: 1.05;
 }
 .ring-row-text {
-  max-width: 34ch;
+  max-width: 40ch;
   font-size: 15px;
   line-height: 1.45;
 }
@@ -1060,6 +1283,12 @@ html[data-menu-intro] .cat {
   padding-top: 24px;
   border-top: 1px solid var(--color-line);
 }
+.section.reviews-layout {
+  margin-top: var(--section);
+}
+.reviews-layout .score .title-md + .score-text {
+  margin-top: 14px;
+}
 @media (width >= 64rem) {
   .reviews-layout {
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -1106,6 +1335,21 @@ html[data-menu-intro] .cat {
 .footer-word {
   font-size: 20px;
 }
+/* PALMY i fuld bredde som sidens afslutning (før: forsidens top). */
+.footer-big-wrap {
+  container-type: inline-size;
+}
+.footer-big {
+  display: block;
+  padding-block: clamp(20px, 3vw, 40px) clamp(14px, 2vw, 24px);
+  font-size: calc(100cqi / 4.56);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: -0.035em;
+  line-height: 0.8;
+  text-align: center;
+  text-transform: uppercase;
+}
 .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -1133,9 +1377,19 @@ html[data-menu-intro] .cat {
 
 @media (prefers-reduced-motion: reduce) {
   .btn-line,
+  .btn-fill,
   .roll-btn {
     transition: none;
   }
+}
+
+/* /menu/print (A4 liggende, to spalter): rækkerne har ikke plads til
+   fotosporet, så de bruger tre spor som i de smalle spalter på /menu. */
+.menu-print-page .menu-row {
+  grid-template-columns: clamp(44px, 5vw, 60px) minmax(0, 1fr) auto;
+}
+.menu-print-page .menu-row-photo {
+  display: none;
 }
 
 /* ── Print (/menu på A4, README "Print") ─────────────────────
@@ -1159,6 +1413,9 @@ html[data-menu-intro] .cat {
   .roll,
   .ring-bar,
   .overlay,
+  .order-actions,
+  .pack-sms,
+  .footer-big-wrap,
   button,
   a[href="#indhold"] {
     display: none !important;

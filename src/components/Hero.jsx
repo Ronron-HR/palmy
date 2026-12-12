@@ -1,65 +1,56 @@
 import { forwardRef } from 'react'
-import { business, hero, hours } from '../content'
-import Link from './Link'
+import { naesteAabning } from '../aabning'
+import { hours, top } from '../content'
+import { formatKr } from '../data/menu'
+import { indholdTekst } from '../data/pakker'
+import { useNu } from '../hooks/useNu'
+import { useUgensPakke } from '../hooks/useUgensPakke'
+import Bestil from './Bestil'
 import Picture from './Picture'
 
-// Forsidens første skærm: PALMY i fuld bredde, retterne som et bånd af fotos
-// med familiens linje, tiderne mellem to streger og "Hjemmelavet. Hver
-// weekend." med nummeret. Sektionen er ring-barens mål: baren kommer, når den
-// er scrollet væk.
+// Forsidens første skærm: ét stort madbillede til kanten, næste åbningstid,
+// ugens pakke med navn, indhold og pris, og de to bestillingsknapper.
+// Åbningstid og ugens pakke regnes i browseren (dansk tid); den prerenderede
+// HTML viser de faste tider og listens første pakke. Sektionen er ring-barens
+// mål: baren kommer, når den er scrollet væk.
 const Hero = forwardRef(function Hero(_, ref) {
+  const nu = useNu()
+  const pakke = useUgensPakke()
+  const status = nu ? naesteAabning(nu) : { aaben: false, tekst: hours.openFallback }
+
   return (
-    <section ref={ref} aria-labelledby="hero-titel" className="hero">
-      {/* h1 = navn + hvad og hvor: "Palmy Spisested · Vietnamesisk køkken · Hjortshøj". */}
-      <h1 id="hero-titel">
-        <span className="hero-word">
-          Palmy<span className="sr-only"> Spisested ·</span>
-        </span>
-        <span className="hero-kicker">{hero.kicker}</span>
-      </h1>
+    <section ref={ref} aria-labelledby="hero-titel" className="top">
+      <figure className="top-photo">
+        <Picture
+          id={pakke.foto}
+          priority
+          sizes="(min-width: 768px) 55vw, 100vw"
+          className="block h-full w-full object-cover"
+        />
+        <figcaption className="top-caption">{pakke.fotoTekst}</figcaption>
+      </figure>
 
-      <div className="hero-strip">
-        <div className="hero-photo hero-photo-a">
-          <Picture id="nudler" priority sizes="(min-width: 768px) 56vw, 60vw" className="block h-full w-full object-cover" />
-        </div>
-        <div className="hero-photo hero-photo-b">
-          <Picture id="and" priority sizes="(min-width: 768px) 40vw, 40vw" className="block h-full w-full object-cover" />
-        </div>
-        <div className="hero-card">
-          <p className="hero-card-text">
-            {hero.tagline[0]}
-            <br />
-            {hero.tagline[1]}
+      <div className="top-text">
+        <h1 id="hero-titel" className="top-h1">
+          <span className="sr-only">Palmy Spisested · </span>
+          {top.h1}
+        </h1>
+        <p className="top-status" aria-live="polite">
+          {status.tekst} {status.aaben ? top.orderNow : top.preorder}
+        </p>
+
+        <div className="top-pack">
+          <p className="top-label">
+            {top.weekLabel} <span aria-hidden="true">·</span> {pakke.nr}
           </p>
-          <Link to="/menu" className="btn-line no-underline">
-            {hero.menuCta} <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </div>
-
-      <p className="hero-hours">
-        <span>
-          {hours.days} {hours.time}
-        </span>
-        <span aria-hidden="true"> · </span>
-        <span>Forudbestil fra kl. {hours.preorderStart.replace(':', '.')}</span>
-      </p>
-
-      <div className="hero-bottom">
-        <div className="hero-photo hero-photo-c">
-          <Picture id="foraarsruller" sizes="(min-width: 768px) 50vw, 100vw" className="block h-full w-full object-cover" />
-        </div>
-        <div className="hero-claim">
-          <p>
-            {hero.claim[0]}
-            <br />
-            {hero.claim[1]}
+          <h2 className="top-name">{pakke.navn}</h2>
+          <p className="top-items">{indholdTekst(pakke)}</p>
+          <p className="top-price tabular-nums">
+            {formatKr(pakke.pris)} <span className="top-single">{top.single(pakke.enkeltpris)}</span>
           </p>
-          <a href={`tel:${business.phoneHref}`} className="hero-call no-underline">
-            {hero.phoneCta} <span aria-hidden="true">·</span>{' '}
-            <span className="whitespace-nowrap tabular-nums">{business.phoneDisplay}</span>
-          </a>
         </div>
+
+        <Bestil pakke={pakke} />
       </div>
     </section>
   )
