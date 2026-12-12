@@ -202,7 +202,10 @@ export const home = {
   allPhotos: 'Alle billeder',
   fullMenu: 'Se hele menukortet',
   footerPhoneNote: via === 'telefon' ? 'ring' : 'sms eller ring',
-  footerPreorder: `Forudbestil fra kl. ${dk(preorderStart)}`,
+  footerPreorder:
+    bestilling.smsModtages && bestilling.smsHeleUgen
+      ? `Sms din bestilling i forvejen. Ring fra kl. ${dk(preorderStart)}`
+      : `Forudbestil fra kl. ${dk(preorderStart)}`,
   packagesHeading: 'Pakker',
   packagesLabel: 'Ét nummer, hele aftensmaden',
   allPackages: 'Se alle pakker',
