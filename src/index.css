@@ -1310,6 +1310,7 @@ html[data-menu-intro] .cat {
 }
 .status {
   margin-top: var(--space-3);
+  text-wrap: pretty;
   font-size: 15px;
   font-weight: var(--weight-semibold);
 }
@@ -1402,7 +1403,8 @@ html[data-menu-intro] .cat {
   transform-origin: 35% 35%;
 }
 .flise-spar,
-.flise-uge {
+.flise-uge,
+.flise-koekken {
   position: absolute;
   left: 0;
   padding: 5px var(--space-2) 4px;
@@ -1419,6 +1421,15 @@ html[data-menu-intro] .cat {
   top: 0;
   background: var(--color-green);
   color: var(--color-paper);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.flise-koekken {
+  top: 0;
+  right: 0;
+  left: auto;
+  background: var(--color-paper);
+  color: var(--color-green);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -1627,6 +1638,7 @@ html[data-menu-intro] .cat {
   gap: var(--space-6);
 }
 .kitchen-media {
+  position: relative;
   margin: 0;
   aspect-ratio: 4 / 5;
   max-height: 560px;
@@ -1634,6 +1646,14 @@ html[data-menu-intro] .cat {
   background: var(--color-food);
 }
 .kitchen-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos-wokVideo);
+}
+.video-noscript {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1662,7 +1682,7 @@ html[data-menu-intro] .cat {
   max-height: 90dvh;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
+  overflow: clip;
   border: 0;
   border-top: 3px solid var(--color-green);
   background: var(--color-paper);
@@ -1723,8 +1743,53 @@ html[data-menu-intro] .cat {
 html:has(.ark[open]) {
   overflow: hidden;
 }
-.ark-panel {
-  padding: var(--space-6) var(--space-5) var(--space-8);
+/* Panelet er en søjle: indholdet ruller, I alt og "Åbn sms" står fast nederst. */
+.ark[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ark-panel,
+.ark-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.ark-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ark-foot {
+  flex: none;
+  padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+.ark-foot .ark-total {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+@media (height <= 640px) {
+  .ark-foot .ark-total-sum {
+    font-size: var(--text-md);
+  }
+  .ark-foot .ark-send {
+    min-height: var(--tap-min);
+    padding-block: 8px;
+  }
+}
+.ark-notice {
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--color-green);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
 }
 .ark-head {
   display: flex;
@@ -1894,7 +1959,7 @@ input:focus-visible + .ark-box {
 .ark-send {
   display: flex;
   width: 100%;
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
 }
 /* Forsidens citater: samme størrelse som anmeldelseslisten i designet. */
 .reviews-layout .review-quote {

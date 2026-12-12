@@ -27,7 +27,8 @@ export const business = {
 // utakt. Sitet viser ingen åben/lukket-status (handoff v3).
 const preorderStart = '15:00' // telefonen åbner for forudbestilling
 const openTime = '16:00' // første afhentning
-const closeTime = '20:30' // sidste afhentning / lukketid
+const closeTime = '20:30' // lukketid
+const lastPickup = '20:15' // sidste hentetid, gæsten kan vælge (ANTAGET, ikke bekræftet af ejerne)
 const dk = (t) => t.replace(':', '.') // '16:00' → '16.00' (dansk visning)
 
 export const hours = {
@@ -38,23 +39,27 @@ export const hours = {
   openDays: [5, 6],
   // Datoer, hvor der er lukket, selv om det er fredag eller lørdag
   // ("2026-12-25"). Forsidens "Åbner fredag kl. 16" springer dem over.
-  // Tom i dag: om der er lukket i julen, er ikke oplyst af ejerne.
+  // ⚠️ UKENDT: om der er lukket 24., 25., 26. og 31. december og 1. januar er
+  // ikke oplyst af ejerne. Når de har svaret, skrives lukkedagene her som
+  // 'ÅÅÅÅ-MM-DD', fx ['2026-12-25', '2026-12-26', '2027-01-01']. Statuslinjen,
+  // ugens pakke, hentedagene i bestil-arket og "i morgen"-teksterne følger selv.
   closedDates: [],
   // Vises før siden kender dagens dato (prerenderet HTML uden JavaScript).
   openFallback: `Åbent fredag og lørdag fra kl. ${Number(openTime.slice(0, 2))}.`,
   preorderStart, // '15:00'
   openTime, // '16:00'
   closeTime, // '20:30'
-  time: `${dk(openTime)} til ${dk(closeTime)}`,
+  lastPickup, // '20:15' (ANTAGET)
+  time: `${dk(openTime)}\u00a0til\u00a0${dk(closeTime)}`,
   schedule: [
-    { day: 'Fredag', time: `${dk(openTime)} til ${dk(closeTime)}` },
-    { day: 'Lørdag', time: `${dk(openTime)} til ${dk(closeTime)}` },
+    { day: 'Fredag', time: `${dk(openTime)}\u00a0til\u00a0${dk(closeTime)}` },
+    { day: 'Lørdag', time: `${dk(openTime)}\u00a0til\u00a0${dk(closeTime)}` },
   ],
   note: 'Vi har kun åbent fredag og lørdag, så kig forbi, mens vi har åbent.',
   // Hvad note'en reelt fortæller: de øvrige dage er der lukket (jf. FAQ).
   closedNote: 'Resten af ugen har vi lukket.',
   // Ordlyd uden tankestreg (ombygning 2): "Fredag og lørdag 16.00 til 20.30".
-  line: `Fredag og lørdag ${dk(openTime)} til ${dk(closeTime)}`,
+  line: `Fredag og lørdag ${dk(openTime)}\u00a0til\u00a0${dk(closeTime)}`,
   // Skiltets og bjælkernes undertekst (TEKST.md).
   preorderShort: `Forudbestil fra kl. ${dk(preorderStart)} fredag og lørdag`,
   // Find os' to guldblokke. Almindelige mellemrum, så linjerne brydes som i
@@ -109,6 +114,9 @@ export const nav = [
   { label: 'Menu', href: '/menu', main: true },
   { label: 'Om Palmy', href: '/historien', main: true },
   { label: 'Find os', href: '/find-os', main: true },
+  // Kun i mobilmenuen (headeren på computer har plads til fire links).
+  { label: 'Anmeldelser', href: '/anmeldelser', desktop: false },
+  { label: 'Billeder', href: '/billeder', desktop: false },
 ]
 
 // ── Sms-bestilling ───────────────────────────────────────────
@@ -126,13 +134,14 @@ export const bestilling = {
 const opremsning = (liste) =>
   liste.length <= 1 ? (liste[0] ?? '') : `${liste.slice(0, -1).join(', ')} og ${liste[liste.length - 1]}`
 
-// Felterne står altid i denne rækkefølge: Navn, Bestilling, (valg), Ekstra,
-// Hentes. "Ekstra" kommer kun med, hvis gæsten har valgt noget.
-const smsLinjer = (bestillingLinjer, { navn = '', ekstra = [], hentes = '' } = {}) =>
+// Felterne står altid i denne rækkefølge: Navn, Bestilling, (valg), Ønsker,
+// Ekstra, Hentes. "Ønsker" og "Ekstra" kommer kun med, hvis gæsten har fyldt dem ud.
+const smsLinjer = (bestillingLinjer, { navn = '', oensker = '', ekstra = [], hentes = '' } = {}) =>
   [
     'Hej Palmy.',
     `Navn: ${navn}`,
     ...bestillingLinjer,
+    ...(oensker ? [`Ønsker: ${oensker}`] : []),
     ...(ekstra.length > 0 ? [`Ekstra: ${ekstra.join(', ')}`] : []),
     `Hentes (dag og kl.): ${hentes}`,
   ].join('\n')
@@ -152,8 +161,8 @@ export const sms = {
   // skal vælge i pakken (fx "Hovedretter nr.: "). Virker uden JavaScript.
   pakkeBody: (pakke) => smsLinjer(pakkeLinjer(pakke)),
   // Bestil-arket: samme skabelon, udfyldt. `pakke` kan være null (fri tekst i `fri`).
-  arkBody: ({ pakke, antal, valg, fri, navn, ekstra, hentes }) =>
-    smsLinjer(pakke ? pakkeLinjer(pakke, antal, valg) : [`Bestilling (nr. og antal): ${fri}`], { navn, ekstra, hentes }),
+  arkBody: ({ pakke, antal, valg, fri, navn, oensker, ekstra, hentes }) =>
+    smsLinjer(pakke ? pakkeLinjer(pakke, antal, valg) : [`Bestilling (nr. og antal): ${fri}`], { navn, oensker, ekstra, hentes }),
   opremsning,
   // "sms:NUMMER?&body=" er den form, både iPhone og Android forstår
   // (iPhone læser "&body=", Android "?body="). Teksten URL-kodes, så æ, ø, å
@@ -199,17 +208,20 @@ export const top = {
   single: (kr) => `Enkeltvis ${kr} kr.`,
   // Efter åbningstiden: hvad gæsten kan gøre nu. Afhænger af flaget
   // bestilling.smsHeleUgen (ejernes ja er ikke givet endnu).
-  preorder: bestilling.smsHeleUgen ? 'Forudbestil på sms nu.' : `Forudbestil fra kl. ${Number(preorderStart.slice(0, 2))} samme dag.`,
+  preorder: bestilling.smsHeleUgen ? 'Forudbestil på sms nu.' : `Forudbestil fra kl.\u00a0${Number(preorderStart.slice(0, 2))} samme\u00a0dag.`,
   orderNow: 'Bestil til afhentning.',
+  // Åbent, men for sent til at nå en hentetid i aften (sidste hentetid er ANTAGET).
+  lateNow: 'Ring og hør, om du kan nå at hente i aften.',
 }
 
 // Pakkevæggen på forsiden og /pakker.
 export const vaeg = {
   save: (kr) => `Spar ${kr} kr.`,
   week: 'UGENS PAKKE',
+  kitchenPhoto: 'FRA KØKKENET',
   order: 'Bestil',
   allPackages: (n) => `Se alle ${n} pakker`,
-  note: '"Spar" er forskellen til menukortets priser for det samme. Billederne viser en af retterne i pakken. "Hovedret" er en af dem til 95 kr. på kortet.',
+  note: '"Spar" er forskellen til menukortets priser for det samme. Billederne viser en af retterne i pakken; fliser mærket "Fra køkkenet" viser stemning fra køkkenet. "Hovedret" er en af dem til 95 kr. på kortet.',
   hint: 'Pakkens indhold',
 }
 
@@ -282,7 +294,12 @@ export const steps = {
       title: 'Vælg en pakke og tryk Bestil',
       text: 'Skriv dit navn og hvornår du henter. Din sms-app åbner med det hele udfyldt.',
     },
-    { title: 'Få svar', text: 'Vi svarer og bekræfter din bestilling og hentetiden.' },
+    {
+      title: 'Få svar',
+      text: bestilling.smsHeleUgen
+        ? 'Vi svarer og bekræfter din bestilling og hentetiden.'
+        : `Vi læser sms'er fredag og lørdag fra kl.\u00a0${Number(preorderStart.slice(0, 2))}. Så svarer vi og bekræfter din bestilling og hentetiden.`,
+    },
     {
       title: 'Hent hos Palmy',
       text: `${street}. Fredag og lørdag fra kl. ${dk(openTime)} til ${dk(closeTime)}.`,
@@ -295,7 +312,7 @@ export const steps = {
     'Navn: Dit navn',
     'Bestilling: Pakke P1 Palmy for to x 1',
     'Hovedretter nr.: 3 og 10',
-    'Hentes (dag og kl.): Fredag kl. 17.30',
+    'Hentes (dag og kl.): Fredag 18/12 kl. 17.30',
   ],
   call: 'Ring og bestil',
 }
@@ -311,6 +328,12 @@ export const ark = {
   mainsLink: 'Se hovedretterne',
   mainN: (i) => `Hovedret ${i}`,
   notMain: (nr) => `Nr. ${nr} er ikke en af hovedretterne til 95 kr.`,
+  wishes: 'Ønsker (valgfrit)',
+  wishesHint: 'Fx ris eller nudler, sodavand, kød.',
+  wishesPlaceholder: 'Ris eller nudler? Sodavand? Kød?',
+  missing: (n) => (n === 1 ? 'Du mangler 1 nummer. Vi spørger, når vi svarer.' : `Du mangler ${n} numre. Vi spørger, når vi svarer.`),
+  newTab: '(åbner i nyt vindue)',
+  snackAlone: 'Snackposen er kun sammen med en hovedret.',
   extra: 'Ekstra i posen',
   name: 'Dit navn',
   namePlaceholder: 'Fornavn er nok',
@@ -323,7 +346,9 @@ export const ark = {
   total: 'I alt',
   submit: 'Åbn sms med bestillingen',
   micro: 'Din egen sms-app åbner med teksten udfyldt. Du sender den selv, og vi svarer med en bekræftelse. Siden gemmer intet af det, du skriver.',
-  preorderMicro: 'Vi tager imod forudbestilling fra kl. 15 fredag og lørdag.',
+  preorderMicro: 'Vi tager imod forudbestilling fra kl.\u00a015 fredag og lørdag.',
+  // Vises over knappen, når en sms ikke bliver læst lige nu (flaget smsHeleUgen er false).
+  notReadYet: (hvornaar) => `Vi læser sms'er ${hvornaar} fra kl.\u00a015. Du får først svar da.`,
   ring: 'Hellere ringe?',
   saving: (pris, kr, enkelt) => `${pris} kr. · spar ${kr} kr. i forhold til enkeltvis ${enkelt} kr.`,
 }

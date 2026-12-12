@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { afhentningsdage } from '../aabning'
+import { afhentningsdage, smsLaesesNu } from '../aabning'
 import { ark, bestilling, business, sms } from '../content'
 import { formatKr } from '../data/menu'
 import { erHovedretTil95, spar, tilkoeb, valgfrieRetter } from '../data/pakker'
 import { BestilContext } from '../hooks/useBestil'
-import Link from './Link'
 
 // Bestil-arket: en lille dialog, hvor gæsten vælger, skriver navn og hentetid,
 // og så åbner sin egen sms-app med teksten udfyldt. Ingen server, intet
@@ -33,6 +32,7 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
   const [tekstValg, setTekstValg] = useState('')
   const [fri, setFri] = useState('')
   const [valgte, setValgte] = useState([])
+  const [oensker, setOensker] = useState('')
   const [navn, setNavn] = useState('')
   const [dagNr, setDagNr] = useState(0)
   const [tid, setTid] = useState('')
@@ -49,6 +49,8 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
   const udfyldteRetter = retterListe.filter(Boolean)
   const ugyldigeRetter = udfyldteRetter.filter((nr) => !erHovedretTil95(nr))
   const valg = antalRetter > 0 ? sms.opremsning(udfyldteRetter) : tekstValg.trim()
+  const mangler = antalRetter - udfyldteRetter.length
+  const laeses = useMemo(() => smsLaesesNu(nu, bestilling.smsHeleUgen), [nu])
   const ekstra = tilkoeb.filter((t) => valgte.includes(t.id))
   const hentes = dag && gyldigTid ? `${dag.label} kl. ${gyldigTid}` : ''
 
@@ -58,6 +60,7 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
     valg,
     fri: fri.trim(),
     navn: navn.trim(),
+    oensker: oensker.trim(),
     ekstra: ekstra.map(ekstraNavn),
     hentes,
   })
@@ -87,7 +90,9 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
         ankerRef.current?.click()
       }}
       noValidate
+      className="ark-form"
     >
+      <div className="ark-scroll">
       <div className="ark-head">
         <h2 id="ark-titel" className="ark-title">
           {pakke ? pakke.navn : ark.noPack}
@@ -159,6 +164,11 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
               />
             ))}
           </div>
+          {mangler > 0 && (antal > 1 || udfyldteRetter.length > 0) && ugyldigeRetter.length === 0 && (
+            <p className="ark-warn" role="status">
+              {ark.missing(mangler)}
+            </p>
+          )}
           {ugyldigeRetter.map((nr) => (
             <p key={nr} className="ark-warn" role="status">
               {ark.notMain(nr)}
@@ -166,9 +176,9 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
           ))}
           <p className="ark-micro">
             {ark.mainsHint}{' '}
-            <Link to="/menu#hovedretter" className="text-link">
-              {ark.mainsLink}
-            </Link>
+            <a href="/menu#hovedretter" target="_blank" rel="noopener" className="text-link">
+              {ark.mainsLink} <span className="sr-only">{ark.newTab}</span>
+            </a>
           </p>
         </fieldset>
       )}
@@ -184,6 +194,23 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
             value={tekstValg}
             onChange={(e) => setTekstValg(e.target.value)}
             autoComplete="off"
+          />
+        </div>
+      )}
+
+      {pakke && (
+        <div className="ark-field">
+          <label htmlFor="ark-oensker" className="ark-lbl">
+            {ark.wishes}
+          </label>
+          <input
+            id="ark-oensker"
+            className="ark-inp"
+            placeholder={ark.wishesPlaceholder}
+            maxLength={120}
+            autoComplete="off"
+            value={oensker}
+            onChange={(e) => setOensker(e.target.value)}
           />
         </div>
       )}
@@ -206,6 +233,7 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
             </li>
           ))}
         </ul>
+        {!pakke && ekstra.some((t) => t.kunMedHovedret) && <p className="ark-micro">{ark.snackAlone}</p>}
       </fieldset>
 
       <div className="ark-field">
@@ -267,16 +295,6 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
         )}
       </fieldset>
 
-      {total != null && (
-        <p className="ark-total">
-          <b>{ark.total}</b>
-          <span className="ark-total-sum tabular-nums">{formatKr(total)}</span>
-        </p>
-      )}
-
-      <a ref={ankerRef} href={href} onClick={onSend} className="btn-fill press ark-send no-underline">
-        {ark.submit}
-      </a>
       <p className="ark-micro">{ark.micro}</p>
       {!bestilling.smsHeleUgen && <p className="ark-micro">{ark.preorderMicro}</p>}
       <p className="ark-micro">
@@ -284,6 +302,24 @@ function ArkIndhold({ pakke, onLuk, ankerRef }) {
           {ark.ring} {business.phoneDisplay}
         </a>
       </p>
+      </div>
+
+      <div className="ark-foot">
+        {total != null && (
+          <p className="ark-total">
+            <b>{ark.total}</b>
+            <span className="ark-total-sum tabular-nums">{formatKr(total)}</span>
+          </p>
+        )}
+        {!laeses.nu && (
+          <p className="ark-notice" role="note">
+            {ark.notReadYet(laeses.hvornaar)}
+          </p>
+        )}
+        <a ref={ankerRef} href={href} onClick={onSend} className="btn-fill press ark-send no-underline">
+          {ark.submit}
+        </a>
+      </div>
     </form>
   )
 }
@@ -295,6 +331,7 @@ export function BestilProvider({ children }) {
   const ankerRef = useRef(null)
   const triggerRef = useRef(null)
   const lukTimer = useRef(0)
+  const historikTrykket = useRef(false)
 
   const aabn = useCallback((pakke, trigger) => {
     triggerRef.current = trigger ?? null
@@ -303,7 +340,12 @@ export function BestilProvider({ children }) {
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (aaben && dialog && !dialog.open) dialog.showModal()
+    if (aaben && dialog && !dialog.open) {
+      dialog.showModal()
+      // Tilbage-knappen (Android) lukker arket i stedet for at forlade siden.
+      window.history.pushState({ bestilArk: true }, '')
+      historikTrykket.current = true
+    }
   }, [aaben])
 
   useEffect(() => () => window.clearTimeout(lukTimer.current), [])
@@ -321,7 +363,22 @@ export function BestilProvider({ children }) {
     lukTimer.current = window.setTimeout(() => dialog.close(), 180)
   }, [])
 
+  useEffect(() => {
+    const onPopState = () => {
+      // Tilbage er allerede sket: luk arket uden at gå tilbage en gang til.
+      historikTrykket.current = false
+      luk()
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [luk])
+
   const onClose = () => {
+    if (historikTrykket.current) {
+      // Lukket med Luk/Esc/baggrund: fjern det ekstra historikpunkt igen.
+      historikTrykket.current = false
+      window.history.back()
+    }
     dialogRef.current?.removeAttribute('data-lukker')
     setAaben(null)
     const trigger = triggerRef.current
