@@ -1934,6 +1934,10 @@ html:has(.ark[open]) {
   padding: var(--space-3) var(--space-5) max(var(--space-4), env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-line);
   background: var(--color-paper);
+  /* Bunden må aldrig æde formularen: har den fået mere indhold (udfoldet tekst), ruller den selv. */
+  max-height: 52dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .ark-foot .ark-total {
   margin-top: 0;
@@ -1941,6 +1945,9 @@ html:has(.ark[open]) {
   border-top: 0;
 }
 @media (height <= 640px) {
+  .ark-foot {
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+  }
   .ark-foot .ark-total-sum {
     font-size: var(--text-md);
   }

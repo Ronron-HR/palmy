@@ -95,7 +95,7 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
   const [fase, setFase] = useState('form') // 'form' | 'sendt'
   const [tilbage, setTilbage] = useState(false) // kom tilbage fra sms-appen
   const [ikkeSkjult, setIkkeSkjult] = useState(false) // sms-appen åbnede sandsynligvis ikke
-  const [visTekst, setVisTekst] = useState(computer || miljoe.indbygget || huskeseddel)
+  const [visTekst, setVisTekst] = useState(false)
   const [kopi, setKopi] = useState('ingen') // 'ingen' | 'ok' | 'fejl'
 
   const navnRef = useRef(null)
@@ -548,6 +548,9 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
         <p className="ark-micro">{ark.micro}</p>
         {bestilling.smsModtages && !bestilling.smsHeleUgen && <p className="ark-micro">{ark.preorderMicro}</p>}
         {huskeseddel && <p className="ark-micro">{ark.memoHint}</p>}
+        {computer && <p className="ark-micro">{ark.desktopLead}</p>}
+        {miljoe.indbygget && !ringTilstand && <p className="ark-micro">{ark.inApp}</p>}
+        {huskeseddel && <Tekstboks body={body} tekstRef={tekstRef} stor />}
       </div>
 
       <div className="ark-foot">
@@ -563,9 +566,6 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
             {ark.notReadYet(laeses.hvornaar)}
           </p>
         )}
-
-        {computer && <p className="ark-micro ark-lead-lille">{ark.desktopLead}</p>}
-        {miljoe.indbygget && !ringTilstand && <p className="ark-micro ark-lead-lille">{ark.inApp}</p>}
 
         {!huskeseddel && (
           <div className="ark-raekke">
@@ -583,8 +583,8 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
           </div>
         )}
         {kopiHint}
-        <div id="ark-tekst-omraade" hidden={!visTekst && !huskeseddel}>
-          <Tekstboks body={body} tekstRef={tekstRef} stor={huskeseddel} />
+        <div id="ark-tekst-omraade" hidden={!visTekst || huskeseddel}>
+          <Tekstboks body={body} tekstRef={tekstRef} />
           {computer && (
             <a href={href} className="ark-ring text-link">
               {ark.desktopOpenApp}
