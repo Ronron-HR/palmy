@@ -39,11 +39,10 @@ export const hours = {
   openDays: [5, 6],
   // Datoer, hvor der er lukket, selv om det er fredag eller lørdag
   // ("2026-12-25"). Forsidens "Åbner fredag kl. 16" springer dem over.
-  // ⚠️ UKENDT: om der er lukket 24., 25., 26. og 31. december og 1. januar er
-  // ikke oplyst af ejerne. Når de har svaret, skrives lukkedagene her som
-  // 'ÅÅÅÅ-MM-DD', fx ['2026-12-25', '2026-12-26', '2027-01-01']. Statuslinjen,
-  // ugens pakke, hentedagene i bestil-arket og "i morgen"-teksterne følger selv.
-  closedDates: [],
+  // Jul 2026 (Ron 15/12, Telegram 2533): lukket fre 25. og lør 26. december,
+  // åbent igen fre 1. og lør 2. januar. Statuslinjen, ugens pakke, hentedagene
+  // i bestil-arket og "i morgen"-teksterne følger selv.
+  closedDates: ['2026-12-25', '2026-12-26'],
   // Vises før siden kender dagens dato (prerenderet HTML uden JavaScript).
   openFallback: `Åbent fredag og lørdag fra kl.\u00a0${Number(openTime.slice(0, 2))}.`,
   preorderStart, // '15:00'
