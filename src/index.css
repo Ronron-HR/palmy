@@ -1380,6 +1380,13 @@ html[data-menu-intro] .cat {
   background: var(--color-green);
   transform: translateY(-1px);
 }
+.status-ferie {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #b42318;
+}
 .status-pickup {
   display: flex;
   align-items: center;

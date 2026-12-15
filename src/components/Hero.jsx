@@ -1,4 +1,4 @@
-import { erSentIAften, naesteAabning } from '../aabning'
+import { danskTid, erSentIAften, naesteAabning } from '../aabning'
 import { google, hours, reviewText, sms, top } from '../content'
 import { useNu } from '../hooks/useNu'
 import SmsLink from './SmsLink'
@@ -12,6 +12,7 @@ function Hero() {
   const status = nu ? naesteAabning(nu) : { aaben: false, tekst: hours.openFallback }
   // Åbent, men tæt på lukketid: sig, at man kan ringe.
   const ringIAften = status.aaben && nu && erSentIAften(nu)
+  const ferie = nu && hours.ferie && danskTid(nu).dato <= hours.ferie.til ? hours.ferie.tekst : null
 
   return (
     <section aria-labelledby="hero-titel" className="topband">
@@ -28,6 +29,7 @@ function Hero() {
           {status.tekst}
           {ringIAften && ` ${top.lateNow}`}
         </p>
+        {ferie && <p className="status-ferie">{ferie}</p>}
         <p className="status-pickup">
           <svg className="status-pin" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
             <path d="M6 11S2 7.2 2 4.6a4 4 0 0 1 8 0C10 7.2 6 11 6 11Z" fill="none" stroke="currentColor" strokeWidth="1.5" />

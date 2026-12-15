@@ -43,6 +43,8 @@ export const hours = {
   // åbent igen fre 1. og lør 2. januar. Statuslinjen, ugens pakke, hentedagene
   // i bestil-arket og "i morgen"-teksterne følger selv.
   closedDates: ['2026-12-25', '2026-12-26'],
+  // Kort besked på forsiden til og med sidste lukkedag (vises kun i browseren).
+  ferie: { tekst: 'Juleferie: lukket 25. og 26. december. Åbent igen 1. og 2. januar.', til: '2026-12-26' },
   // Vises før siden kender dagens dato (prerenderet HTML uden JavaScript).
   openFallback: `Åbent fredag og lørdag fra kl.\u00a0${Number(openTime.slice(0, 2))}.`,
   preorderStart, // '15:00'
