@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 // Minimal pathname-router — ingen ny afhængighed. Dækker de faste ruter
-// '/', '/menu', '/privatliv', '/bestilling' og '/menu/print' som App.jsx slår
+// '/', '/menu', '/privatliv', '/bestilling', '/menu/print' og '/stempelkort/print' som App.jsx slår
 // op i. Alt andet renderes som 404.
 
 let patched = false

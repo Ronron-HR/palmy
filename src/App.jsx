@@ -8,6 +8,7 @@ import Billeder from './pages/Billeder'
 import Anmeldelser from './pages/Anmeldelser'
 import Bestilling from './pages/Bestilling'
 import MenuPrint from './pages/MenuPrint'
+import StempelkortPrint from './pages/StempelkortPrint'
 import Privatliv from './pages/Privatliv'
 import FindOs from './pages/FindOs'
 import NotFound from './pages/NotFound'
@@ -25,6 +26,7 @@ const PAGES = {
   '/anmeldelser': Anmeldelser,
   '/bestilling': Bestilling,
   '/menu/print': MenuPrint,
+  '/stempelkort/print': StempelkortPrint,
   '/privatliv': Privatliv,
   '/find-os': FindOs,
 }

@@ -2,6 +2,8 @@
 // Ret KUN her. Komponenter må aldrig hardcode disse værdier.
 // Billeder og videoer bor i ./media.js.
 
+import { HOVEDRET, laveste } from './data/pakker'
+
 const street = 'Hjortshøj Stationsvej 6'
 const postalCode = '8530'
 const city = 'Hjortshøj'
@@ -296,6 +298,49 @@ export const ekstra = {
   onlyWithMain: 'Kun med en hovedret.',
 }
 
+// ── Stempelkort (forside, FAQ, bestil-arket via ark.memoStempel og /stempelkort/print) ──
+// Regler og tekster er besluttet af direktøren 17.12.2026 (Rons ordre 2663:
+// «put det op hjemmesiden»); ejernes accept er IKKE indhentet. 145 kr. står
+// kun her. 95 kr. er hovedretterne til 95 kr. i data/pakker.ts (HOVEDRET).
+const STEMPEL_MIN_KR = 145
+if (laveste() < STEMPEL_MIN_KR) {
+  throw new Error(
+    `content.js: en pakke koster under ${STEMPEL_MIN_KR} kr. Så er "Pakker tæller også" forkert. Ret stempelkortets regler.`,
+  )
+}
+const stempelRegler = {
+  stempel: `Ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr. Højst ét stempel pr. dag. Pakker tæller også.`,
+  gratis: `Den gratis ret er en hovedret til op til ${HOVEDRET} kr. Vælger du en dyrere, betaler du forskellen.`,
+  gyldig: 'Kortet gælder 6 måneder fra første stempel.',
+  kunKort: 'Stempel kun mod kortet. Mistet kort erstattes ikke.',
+  ingenPenge: 'Kan ikke byttes til penge. Vi beholder kortet, når den gratis ret er brugt.',
+}
+export const stempel = {
+  minKr: STEMPEL_MIN_KR,
+  heading: '6. gang er en hovedret gratis',
+  intro:
+    'Du får stempelkortet i posen, og første felt er en gave fra os. Bestil fem gange, så er kortet fuldt. 6. gang lægger vi en ekstra hovedret i posen, gratis.',
+  stepsHeading: 'Sådan gør du',
+  steps: [
+    'Ring og bestil, som du plejer. Er dit kort fuldt, så sig det i telefonen og vælg din gratis hovedret.',
+    'Tag kortet med, når du henter. Vi stempler, når du betaler.',
+    'Når alle seks felter er fyldt, får du 6. gang en ekstra hovedret med, gratis.',
+  ],
+  rulesHeading: 'Reglerne',
+  rules: [stempelRegler.stempel, stempelRegler.gratis, stempelRegler.gyldig, stempelRegler.kunKort, stempelRegler.ingenPenge],
+  // Selve kortet (samme tekst på siden og på papir). Felt 1 er trykt som gave.
+  card: {
+    title: 'Palmy stempelkort',
+    fields: 6,
+    welcome: 'Velkommen',
+    reward: `Fuldt kort: 6. gang en hovedret gratis (op til ${HOVEDRET} kr.)`,
+    fine: `Ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr., højst ét pr. dag. Gælder 6 måneder fra første stempel. Kun mod kortet.`,
+    contact: `Ring ${business.phoneDisplay} · ${hours.line}`,
+    label: (n) => `Felt ${n}`,
+  },
+  faqAnswer: `Ja. Du får kortet i posen, og første felt er en gave fra os. Du får ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr., højst ét om dagen, og pakker tæller også. Når kortet er fuldt, får du 6. gang en hovedret til op til ${HOVEDRET} kr. med, gratis. Kortet gælder 6 måneder fra første stempel.`,
+}
+
 // Siden /pakker.
 export const pakkerText = {
   heading: 'Pakker',
@@ -470,6 +515,7 @@ export const ark = {
   memoTitle: 'Din huskeseddel til opkaldet',
   memoCall: `Ring og bestil · ${business.phoneDisplay}`,
   memoHint: 'Sig det, når du ringer.',
+  memoStempel: 'Husk stempelkortet, når du henter.',
   // Før bestillingen: hvad der sker bagefter (samme ord som efter tryk).
   reply: sm
     ? 'Palmy svarer med, hvor lang tid der går. Svar ja eller nej.'
@@ -647,6 +693,10 @@ export const faq = {
       answer: `Nej. Du bestiller på ${via}. Det går hurtigst, hvis du bestiller efter nummeret på menukortet.`,
     },
     {
+      question: 'Har I stempelkort?',
+      answer: stempel.faqAnswer,
+    },
+    {
       question: 'Hvilken slags mad laver I?',
       answer: 'Vietnamesisk mad efter familiens egne opskrifter, blandt andet hjemmelavede forårsruller, stegte nudler, Bún og rød karry. Der er også en lille børnemenu.',
     },
@@ -678,5 +728,20 @@ export const internt = {
     heading: 'Menukort',
     back: 'Tilbage til menukortet',
     print: 'Udskriv / gem som PDF',
+  },
+  // /stempelkort/print: otte kort pr. A4 med skærelinjer. "Til ejerne" vises
+  // kun på skærmen, ikke på papiret (direktørens beslutning 17.12.2026).
+  stempelPrint: {
+    heading: 'Stempelkort til print',
+    back: 'Tilbage til forsiden',
+    print: 'Udskriv / gem som PDF',
+    sheetLabel: 'Otte stempelkort pr. A4 med skærelinjer',
+    ownersHeading: 'Til ejerne',
+    owners: [
+      'Læg et kort i posen ved hver afhentning, til gæster der ikke har et.',
+      `Skriv initialer og dato i næste tomme felt, når gæsten betaler en bestilling på mindst ${STEMPEL_MIN_KR} kr. Kun ét felt pr. dag.`,
+      `Fuldt kort: gæsten får en hovedret til op til ${HOVEDRET} kr. gratis med i posen. Tag kortet og gem det.`,
+      'Spørg jeres revisor om moms på de gratis retter (SKAT D.A.4.3.6.2 siger, at et udfyldt kort normalt er nok som dokumentation).',
+    ],
   },
 }

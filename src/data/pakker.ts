@@ -91,7 +91,7 @@ function varePris(navn: string, variant?: string): number {
 }
 
 // "Valgfri hovedret til 95 kr.": prisen skal findes blandt hovedretterne.
-const HOVEDRET = 95
+export const HOVEDRET = 95
 const hovedretterTil95 = dishes.filter(
   (d) => d.section === 'hovedretter' && (d.price === HOVEDRET || (d.variants ?? []).some((v) => v.price === HOVEDRET)),
 )

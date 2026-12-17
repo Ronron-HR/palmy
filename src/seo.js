@@ -240,6 +240,12 @@ const ROUTES = {
     robots: 'noindex, follow',
     jsonLd: () => [],
   },
+  '/stempelkort/print': {
+    title: `Stempelkort til print${SITE_SUFFIX}`,
+    description: `Printvenlig udgave af stempelkortet fra ${business.name}.`,
+    robots: 'noindex, follow',
+    jsonLd: () => [],
+  },
   '/bestilling': {
     title: `Bestilling, internt opslag${SITE_SUFFIX}`,
     description: `Internt opslagsværktøj til personalet hos ${business.name}.`,
@@ -283,6 +289,7 @@ export const PRERENDER_ROUTES = [
   { path: '/find-os', file: 'find-os.html' },
   { path: '/privatliv', file: 'privatliv.html' },
   { path: '/menu/print', file: 'menu/print.html' },
+  { path: '/stempelkort/print', file: 'stempelkort/print.html' },
   { path: '/bestilling', file: 'bestilling.html' },
   { path: '/404', file: '404.html' },
 ]

@@ -521,6 +521,7 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
         <p className="ark-micro">{ark.micro}</p>
         {bestilling.smsModtages && !bestilling.smsHeleUgen && <p className="ark-micro">{ark.preorderMicro}</p>}
         {huskeseddel && <p className="ark-micro">{ark.memoHint}</p>}
+        {huskeseddel && <p className="ark-micro">{ark.memoStempel}</p>}
         {computer && <p className="ark-micro">{ark.desktopLead}</p>}
         {miljoe.indbygget && !ringTilstand && <p className="ark-micro">{ark.inApp}</p>}
         {huskeseddel && <Tekstboks body={body} tekstRef={tekstRef} stor />}

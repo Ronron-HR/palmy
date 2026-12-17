@@ -174,6 +174,10 @@
   --keypad-w: 320px;            /* /bestilling: taltastaturets bredde */
   --a4-landscape-w: 297mm;      /* /menu/print: A4 liggende */
   --a4-landscape-h: 210mm;
+  --a4-portrait-w: 210mm;       /* /stempelkort/print: A4 stående */
+  --a4-margin: 10mm;            /* sidemargen, som printere kan holde */
+  --card-w: 95mm;               /* otte kort pr. A4: 2 x 4 */
+  --card-h: 69mm;
 
   /* Mobilmenu */
   --overlay-bar-pad: 14px;      /* telefonbjælkens lodrette padding */
@@ -212,4 +216,17 @@
   --pack-gap-x: 12px;           /* mellem to fliser; 24 px (--space-6) fra 768 px */
   --section-gap-lg: 96px;       /* før Køkkenet og Gæsterne på computer (var 64 overalt) */
   --crop-solo-scale: 1.7;       /* tæt beskæring af nudlerne til Solo-menu */
+
+  /* Stempelkortet (forside og /stempelkort/print). Målene er cqw, så samme
+     kort kan tegnes stort på siden og i 95 mm på papir. 3 cqw på 95 mm er
+     10,8 px, altså ca. 8 pt. */
+  --card-ratio: 95 / 69;
+  --card-pad: 4.5cqw;
+  --card-gap: 2.5cqw;
+  --card-field-h: 10.5cqw;
+  --text-card-title: 6.2cqw;
+  --text-card-reward: 4cqw;
+  --text-card-fine: 3cqw;
+  --text-card-nr: 3cqw;
+  --card-frame-inset: 2cqw;
 }

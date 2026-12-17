@@ -2353,3 +2353,219 @@ input:focus-visible + .ark-box {
   margin-top: 0;
   margin-bottom: var(--space-3);
 }
+
+/* ══ Stempelkort (forside og /stempelkort/print) ═══════════════════════
+   Kortet er hovedpersonen. Alle mål er tokens (tokens.css, "Stempelkortet").
+   cqw = procent af kortets egen bredde, så samme kort kan tegnes stort på
+   siden og i 95 mm på papir. */
+
+.kort {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: var(--card-ratio);
+  border: var(--line) solid var(--color-green);
+  background: var(--color-mint);
+  color: var(--color-green);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.kort-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: var(--card-pad);
+}
+/* Den trykte ramme inde i kortet. */
+.kort-inner::before {
+  content: "";
+  position: absolute;
+  inset: var(--card-frame-inset);
+  border: var(--line) solid var(--color-green);
+  pointer-events: none;
+}
+.kort-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-card-title);
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.kort-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kort-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--card-field-h);
+  border: var(--line) solid var(--color-green);
+}
+.kort-nr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.5cqw 1cqw;
+  font-family: var(--font-serif);
+  font-size: var(--text-card-nr);
+  line-height: 1;
+  color: var(--color-muted);
+}
+.kort-gift {
+  background: var(--color-green);
+  color: var(--color-mint);
+}
+.kort-gift .kort-nr {
+  color: var(--color-mint);
+}
+.kort-welcome {
+  font-family: var(--font-serif);
+  font-size: var(--text-card-reward);
+  font-style: italic;
+  line-height: 1;
+}
+.kort-reward {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-card-reward);
+  font-weight: 800;
+  font-stretch: 90%;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.kort-fine {
+  margin: 0;
+  font-size: var(--text-card-fine);
+  line-height: 1.35;
+}
+.kort-contact {
+  font-weight: var(--weight-bold);
+}
+
+/* Forsiden: papirbånd, overskrift øverst, kortet til venstre, trin og regler til højre. */
+.stempel-wrap {
+  display: grid;
+  gap: var(--space-8);
+}
+.stempel-h2 {
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 850;
+  font-stretch: 88%;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+}
+.stempel-intro {
+  max-width: 44ch;
+  margin-top: var(--space-4);
+  font-size: var(--text-md);
+  line-height: var(--leading-desc);
+}
+.stempel-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+.stempel-h3-regler {
+  margin-top: var(--space-10);
+}
+.stempel-text .how-list {
+  margin-top: var(--space-3);
+}
+.stempel-text .how-list > li {
+  font-size: var(--text-base);
+  color: var(--color-ink);
+}
+.stempel-regler {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--line) solid var(--color-green);
+}
+.stempel-regler > li {
+  padding-block: var(--space-3);
+  border-bottom: var(--line) solid var(--color-line);
+  font-size: var(--text-base);
+  line-height: var(--leading-desc);
+}
+@media (width >= 48rem) {
+  .stempel-wrap {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-16);
+    row-gap: var(--space-12);
+    align-items: start;
+  }
+  .stempel-head {
+    grid-column: 1 / -1;
+  }
+}
+
+/* /stempelkort/print: A4 stående, 2 x 4 kort med skærelinjer. */
+.stempel-ejere {
+  max-width: var(--col-text);
+  margin: 0 auto var(--space-8);
+  padding-inline: var(--gutter-mobile);
+}
+.stempel-ejere ul {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--line) solid var(--color-green);
+}
+.stempel-ejere li {
+  padding-block: var(--space-3);
+  border-bottom: var(--line) solid var(--color-line);
+}
+.stempel-ark {
+  width: var(--a4-portrait-w);
+  margin: 0 auto;
+  padding: var(--a4-margin);
+  background: var(--color-paper);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.stempel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, var(--card-w));
+  grid-auto-rows: var(--card-h);
+}
+/* Skærelinjen er cellens stiplede kant; naboer deler den. */
+.stempel-celle {
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: 0 calc(-1 * var(--line)) calc(-1 * var(--line)) 0;
+  border: var(--line) dashed var(--color-green);
+}
+.stempel-celle .kort {
+  border: 0;
+}
+@media print {
+  .stempel-print-root {
+    height: calc(4 * var(--card-h));
+    padding: 0;
+    overflow: hidden;
+    background: none;
+  }
+  .stempel-ark {
+    width: auto;
+    padding: 0;
+    background: none;
+  }
+  .stempel-ark .kort {
+    background: none;
+  }
+}

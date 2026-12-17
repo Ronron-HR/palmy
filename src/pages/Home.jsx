@@ -12,10 +12,12 @@ import LoopVideo from '../components/LoopVideo'
 import PakkeFlise from '../components/PakkeFlise'
 import Pil from '../components/Pil'
 import Saadan from '../components/Saadan'
+import StempelkortSektion from '../components/StempelkortSektion'
 
 // Forside ("pakkevæggen"): topbånd med krog og åbningstid · seks pakker med
 // foto, pris og "Spar" synlige samtidig · noget ekstra i posen · sådan
-// bestiller du (med sms'en vist) · køkkenet · gæsternes anmeldelser.
+// bestiller du (med sms'en vist) · afhentning · stempelkortet · køkkenet ·
+// gæsternes anmeldelser.
 // Footeren afslutter; "Ring og bestil"-rækken er erstattet af Sådan bestiller du.
 // Det korteste citat, ordret fra Google: kort nok til at stå under pakkevæggen.
 const korteste = reviewsWithText.reduce((a, b) => (b.text.length < a.text.length ? b : a))
@@ -65,6 +67,8 @@ function Home() {
       <Saadan />
 
       <Afhentning />
+
+      <StempelkortSektion />
 
       <section aria-labelledby="koekken-titel" className="section kitchen">
         <figure className="kitchen-media">
