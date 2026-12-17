@@ -316,6 +316,10 @@ const stempelRegler = {
   ingenPenge: 'Kan ikke byttes til penge. Vi beholder kortet, når den gratis ret er brugt.',
 }
 export const stempel = {
+  // Ron 17/12 (Telegram 2669): taget ned fra siden, til kortene er printet hos Palmy.
+  // Sæt til true for at vise sektionen, FAQ-svaret og huskeseddel-linjen igen.
+  // /stempelkort/print virker altid (noindex), så kortene kan printes.
+  aktiv: false,
   minKr: STEMPEL_MIN_KR,
   heading: '6. gang er en hovedret gratis',
   intro:
@@ -692,10 +696,7 @@ export const faq = {
       question: 'Kan jeg bestille online?',
       answer: `Nej. Du bestiller på ${via}. Det går hurtigst, hvis du bestiller efter nummeret på menukortet.`,
     },
-    {
-      question: 'Har I stempelkort?',
-      answer: stempel.faqAnswer,
-    },
+    ...(stempel.aktiv ? [{ question: 'Har I stempelkort?', answer: stempel.faqAnswer }] : []),
     {
       question: 'Hvilken slags mad laver I?',
       answer: 'Vietnamesisk mad efter familiens egne opskrifter, blandt andet hjemmelavede forårsruller, stegte nudler, Bún og rød karry. Der er også en lille børnemenu.',

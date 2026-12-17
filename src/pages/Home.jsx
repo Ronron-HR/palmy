@@ -1,4 +1,4 @@
-import { anmeldelser, google, hero, historie, home, reviewsWithText, reviewText, tillid, vaeg } from '../content'
+import { anmeldelser, google, hero, historie, home, reviewsWithText, reviewText, stempel, tillid, vaeg } from '../content'
 import { pakker, forsideVaeg } from '../data/pakker'
 import { forklaring } from '../prissprog'
 import { useUgensPakke } from '../hooks/useUgensPakke'
@@ -68,7 +68,7 @@ function Home() {
 
       <Afhentning />
 
-      <StempelkortSektion />
+      {stempel.aktiv && <StempelkortSektion />}
 
       <section aria-labelledby="koekken-titel" className="section kitchen">
         <figure className="kitchen-media">

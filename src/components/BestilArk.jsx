@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { afhentningsdage, erSentIAften, foersteHentedag, smsLaesesNu } from '../aabning'
-import { ark, bestilling, business, sms } from '../content'
+import { ark, bestilling, business, sms, stempel } from '../content'
 import { formatKr } from '../data/menu'
 import { erHovedretTil95, tilkoeb, ugensPakke, valgfrieRetter } from '../data/pakker'
 import { BestilContext } from '../hooks/useBestil'
@@ -521,7 +521,7 @@ function ArkIndhold({ pakke: pakkeProp, onLuk, ankerRef }) {
         <p className="ark-micro">{ark.micro}</p>
         {bestilling.smsModtages && !bestilling.smsHeleUgen && <p className="ark-micro">{ark.preorderMicro}</p>}
         {huskeseddel && <p className="ark-micro">{ark.memoHint}</p>}
-        {huskeseddel && <p className="ark-micro">{ark.memoStempel}</p>}
+        {huskeseddel && stempel.aktiv && <p className="ark-micro">{ark.memoStempel}</p>}
         {computer && <p className="ark-micro">{ark.desktopLead}</p>}
         {miljoe.indbygget && !ringTilstand && <p className="ark-micro">{ark.inApp}</p>}
         {huskeseddel && <Tekstboks body={body} tekstRef={tekstRef} stor />}
