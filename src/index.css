@@ -2453,6 +2453,14 @@ input:focus-visible + .ark-box {
 .kort-contact {
   font-weight: var(--weight-bold);
 }
+@media screen {
+  .kort-fine {
+    font-size: max(var(--text-card-fine), var(--text-card-screen-min));
+  }
+  .kort-nr {
+    font-size: max(var(--text-card-nr), var(--text-card-screen-min));
+  }
+}
 
 /* Forsiden: papirbånd, overskrift øverst, kortet til venstre, trin og regler til højre. */
 .stempel-wrap {

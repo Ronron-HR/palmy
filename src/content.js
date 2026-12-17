@@ -311,7 +311,7 @@ if (laveste() < STEMPEL_MIN_KR) {
 const stempelRegler = {
   stempel: `Ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr. Højst ét stempel pr. dag. Pakker tæller også.`,
   gratis: `Den gratis ret er en hovedret til op til ${HOVEDRET} kr. Vælger du en dyrere, betaler du forskellen.`,
-  gyldig: 'Kortet gælder 6 måneder fra første stempel.',
+  gyldig: 'Kortet gælder 6 måneder fra første bestilling.',
   kunKort: 'Stempel kun mod kortet. Mistet kort erstattes ikke.',
   ingenPenge: 'Kan ikke byttes til penge. Vi beholder kortet, når den gratis ret er brugt.',
 }
@@ -334,11 +334,11 @@ export const stempel = {
     fields: 6,
     welcome: 'Velkommen',
     reward: `Fuldt kort: 6. gang en hovedret gratis (op til ${HOVEDRET} kr.)`,
-    fine: `Ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr., højst ét pr. dag. Gælder 6 måneder fra første stempel. Kun mod kortet.`,
+    fine: `Ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr., højst ét pr. dag. Gælder 6 måneder fra første bestilling. Kun mod kortet.`,
     contact: `Ring ${business.phoneDisplay} · ${hours.line}`,
     label: (n) => `Felt ${n}`,
   },
-  faqAnswer: `Ja. Du får kortet i posen, og første felt er en gave fra os. Du får ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr., højst ét om dagen, og pakker tæller også. Når kortet er fuldt, får du 6. gang en hovedret til op til ${HOVEDRET} kr. med, gratis. Kortet gælder 6 måneder fra første stempel.`,
+  faqAnswer: `Ja. Du får kortet i posen, og første felt er en gave fra os. Du får ét stempel pr. bestilling på mindst ${STEMPEL_MIN_KR} kr., højst ét om dagen, og pakker tæller også. Når kortet er fuldt, får du 6. gang en hovedret til op til ${HOVEDRET} kr. med, gratis. Kortet gælder 6 måneder fra første bestilling.`,
 }
 
 // Siden /pakker.
@@ -741,7 +741,7 @@ export const internt = {
       'Læg et kort i posen ved hver afhentning, til gæster der ikke har et.',
       `Skriv initialer og dato i næste tomme felt, når gæsten betaler en bestilling på mindst ${STEMPEL_MIN_KR} kr. Kun ét felt pr. dag.`,
       `Fuldt kort: gæsten får en hovedret til op til ${HOVEDRET} kr. gratis med i posen. Tag kortet og gem det.`,
-      'Spørg jeres revisor om moms på de gratis retter (SKAT D.A.4.3.6.2 siger, at et udfyldt kort normalt er nok som dokumentation).',
+      'Spørg jeres revisor om moms på de gratis retter. Gem de indløste kort.',
     ],
   },
 }

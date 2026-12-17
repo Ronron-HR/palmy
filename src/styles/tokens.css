@@ -228,5 +228,6 @@
   --text-card-reward: 4cqw;
   --text-card-fine: 3cqw;
   --text-card-nr: 3cqw;
+  --text-card-screen-min: 11px; /* nedre grænse på skærm (mobil); papir bruger 3 cqw */
   --card-frame-inset: 2cqw;
 }
