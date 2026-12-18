@@ -1,4 +1,4 @@
-import { pakkerText, sms } from '../content'
+import { bestilling, pakkerText, sms } from '../content'
 import { formatKr } from '../data/menu'
 import { flisLinje, menuNote } from '../prissprog'
 import Picture from './Picture'
@@ -8,6 +8,7 @@ import SmsLink from './SmsLink'
 // enkeltpris], indholdet og et sms-link, som åbner bestil-arket.
 // Samme række og hårlinje som menukortets retter (stil: .menu-row), så
 // pakker og retter læses som ét kort. `ugens` sætter mærket "Ugens pakke".
+// Uden Bestil (bestilling.bestilAktiv false) står der intet "Bestil pakke".
 function PakkeRow({ pakke, ugens = false, action = true }) {
   const linje = flisLinje(pakke)
   return (
@@ -45,7 +46,7 @@ function PakkeRow({ pakke, ugens = false, action = true }) {
         ))}
       </ul>
 
-      {action && (
+      {action && bestilling.bestilAktiv && (
         <SmsLink pakke={pakke} className="pack-sms">
           {sms.rowCta(pakke.nr)}
         </SmsLink>

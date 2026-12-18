@@ -1599,14 +1599,15 @@ html[data-menu-intro] .cat {
     font-size: var(--text-xs);
   }
 }
+/* Kun når flisen er et link (Bestil slået til): uden link ingen hover. */
 @media (hover: hover) and (pointer: fine) {
-  .flise:hover .flise-navn {
+  a.flise:hover .flise-navn {
     text-decoration: underline;
   }
   .flise .pil {
     transition: transform var(--dur-press) var(--ease-out);
   }
-  .flise:hover .pil {
+  a.flise:hover .pil {
     transform: translateX(2px);
   }
 }

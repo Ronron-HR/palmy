@@ -135,9 +135,16 @@ export const nav = [
 // bliver en huskeseddel til opkaldet (ingen tekst om sms, alle knapper er tel:).
 // SLÅET FRA af Ron 12.12.2026 (Telegram 2478: "drop sms tingen bare ring"): gæsten
 // skal også vælge ris eller nudler, så bestilling sker kun over telefonen.
+//
+// `bestilAktiv`: Bestil-knapperne på pakkerne og bestil-arket (huskesedlen).
+// SLÅET FRA af Ron 18.12.2026 (Telegram 2745: "fjern bestil fra palmy"):
+// telefonen er bestillingsvejen. Pakkefliserne er kun information, arket findes
+// ikke på siden, og teksterne siger, at man ringer. Alle Ring-knapper står.
+// Sæt til true for at få Bestil-knapperne og arket tilbage.
 export const bestilling = {
   smsHeleUgen: true,
   smsModtages: false,
+  bestilAktiv: false,
 }
 
 // "sms eller telefon" / "telefon" til tekster, der nævner bestillingsvejen.
@@ -349,9 +356,11 @@ export const stempel = {
 export const pakkerText = {
   heading: 'Pakker',
   label: 'Faste pakker til afhentning',
-  lead: bestilling.smsModtages
-    ? `Tryk Bestil, skriv navn og hentedag, og send bestillingen. Palmy svarer med, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`
-    : `Tryk Bestil, skriv navn og hentedag, og ring med huskesedlen foran dig. Vi siger, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`,
+  lead: !bestilling.bestilAktiv
+    ? `Ring og sig, hvilken pakke du vil have, dit navn og hvilken dag du henter. Vi siger, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`
+    : bestilling.smsModtages
+      ? `Tryk Bestil, skriv navn og hentedag, og send bestillingen. Palmy svarer med, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`
+      : `Tryk Bestil, skriv navn og hentedag, og ring med huskesedlen foran dig. Vi siger, hvor lang tid der går. Du henter selv hos Palmy på ${street}, fredag eller lørdag. Vi leverer ikke.`,
   seeAll: 'Se pakkerne med billeder',
   weekMark: 'Ugens pakke',
   choose: 'Valgfri hovedret: vælg blandt de hovedretter, der koster 95 kr. på menukortet.',
@@ -426,7 +435,9 @@ export const steps = {
         }
       : {
           title: 'Ring og bestil',
-          text: 'Tryk Bestil og skriv navn og hentedag, så har du en huskeseddel at læse op, når du ringer.',
+          text: bestilling.bestilAktiv
+            ? 'Tryk Bestil og skriv navn og hentedag, så har du en huskeseddel at læse op, når du ringer.'
+            : 'Sig, hvilken pakke eller hvilke numre fra menukortet du vil have, dit navn og hvilken dag du henter.',
         },
     sm
       ? {
@@ -640,11 +651,16 @@ export const privatliv = {
       title: 'Bestilling',
       paragraphs: [
         { text: `Bestilling og forudbestilling sker over ${via}. Vi gemmer ikke dine oplysninger digitalt gennem hjemmesiden. Din bestilling håndteres direkte af os i restauranten.` },
-        {
-          text: sm
-            ? 'Bestil-arket på hjemmesiden gemmer intet. Det åbner blot din egen sms-app med teksten udfyldt. Teksten og dit navn kan kopieres til din udklipsholder, hvis du selv trykker på Kopiér bestilling; hjemmesiden gemmer dem ikke.'
-            : 'Bestil-arket på hjemmesiden gemmer intet. Det er kun en huskeseddel på din skærm til opkaldet.',
-        },
+        // Kun når bestil-arket findes på siden (bestilling.bestilAktiv).
+        ...(bestilling.bestilAktiv
+          ? [
+              {
+                text: sm
+                  ? 'Bestil-arket på hjemmesiden gemmer intet. Det åbner blot din egen sms-app med teksten udfyldt. Teksten og dit navn kan kopieres til din udklipsholder, hvis du selv trykker på Kopiér bestilling; hjemmesiden gemmer dem ikke.'
+                  : 'Bestil-arket på hjemmesiden gemmer intet. Det er kun en huskeseddel på din skærm til opkaldet.',
+              },
+            ]
+          : []),
       ],
     },
     {

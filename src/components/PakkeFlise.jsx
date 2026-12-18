@@ -1,4 +1,4 @@
-import { menuText, pris, vaeg } from '../content'
+import { bestilling, menuText, pris, vaeg } from '../content'
 import { formatKr } from '../data/menu'
 import { flisLinje, flisMaerke, flisNote } from '../prissprog'
 import Picture from './Picture'
@@ -9,6 +9,8 @@ import SmsLink from './SmsLink'
 // og hvad det koster (prissprog.js), pris og "Bestil". Hele fliser er ét link:
 // uden JavaScript åbner det sms med pakkens skabelon, med JavaScript åbner det
 // bestil-arket (SmsLink). Ingen førpris.
+// Uden Bestil (bestilling.bestilAktiv false) er flisen ren information: intet
+// link, ingen "Bestil". Man ringer (Ring-knapperne og telefonnummeret).
 // `detalje` (/pakker): hele indholdet, billedtekst og enkeltpris/pakkepris.
 // `indeks`: 0 = høj prioritet (LCP), 1 til 3 = straks (i første skærm), ellers lazy.
 function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau = 2 }) {
@@ -17,8 +19,8 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
   const linje = flisLinje(pakke)
   const note = flisNote(pakke)
 
-  return (
-    <SmsLink pakke={pakke} className="flise press no-underline">
+  const indhold = (
+    <>
       <span className="flise-foto">
         <Picture
           id={pakke.foto}
@@ -61,13 +63,15 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
       )}
       <span className="flise-fod">
         <span className="flise-pris tabular-nums">{formatKr(pakke.pris)}</span>
-        <span className="flise-bestil">
-          <span className="flise-bestil-tekst">
-            {vaeg.order}
-            <span className="sr-only"> {pakke.navn}</span>
+        {bestilling.bestilAktiv && (
+          <span className="flise-bestil">
+            <span className="flise-bestil-tekst">
+              {vaeg.order}
+              <span className="sr-only"> {pakke.navn}</span>
+            </span>
+            <Pil />
           </span>
-          <Pil />
-        </span>
+        )}
       </span>
       {note && <span className="flise-note tabular-nums">{note}</span>}
       {detalje && (
@@ -76,7 +80,15 @@ function PakkeFlise({ pakke, ugens = false, detalje = false, indeks = 0, niveau 
           <span className="nowrap-del">{pris.pakkepris(pakke.pris)}</span>
         </span>
       )}
+    </>
+  )
+
+  return bestilling.bestilAktiv ? (
+    <SmsLink pakke={pakke} className="flise press no-underline">
+      {indhold}
     </SmsLink>
+  ) : (
+    <div className="flise">{indhold}</div>
   )
 }
 
